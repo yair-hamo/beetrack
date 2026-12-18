@@ -7,10 +7,36 @@ stand, two rows so a single camera can film all four at once. This folder covers
 - **What to print:** [`cages/stl/`](cages/stl/), made by [`cages/cages.py`](cages/cages.py).
 - **Fit check:** [`cages/check/`](cages/check/): every part assembled together and tested (see below).
 - **What to buy:** [SHOPPING_LIST.md](SHOPPING_LIST.md).
+- **Pictures:** [`images/`](images/), below.
+
+| The rig | Exploded |
+|---|---|
+| ![The stand with 4 cages](images/rig_assembled.jpg) | ![One cage lifted out and taken apart](images/rig_exploded.jpg) |
+| **One cage, taken apart** | **The stand alone** |
+| ![Glass, foundation, cage, queen-cell holder and caps, feeders](images/cage_exploded.jpg) | ![The empty stand](images/stand.jpg) |
+
+These photo-like pictures are illustrations: an image model drew them from the exact CAD renders in
+[`images/cad/`](images/cad/) (made by [`cages/render.py`](cages/render.py)). For real sizes and shapes trust the
+CAD renders, the STLs and the fit check. Each cage has one queen cell (blue holder, middle hole) and caps on the
+other two holes; the three clear feeder tubes behind it hold candy, water and sugar water.
 
 ![Fit check: front view, side section, horizontal section](cages/check/assembly.png)
 
 ![The stand, alone and with the 4 cages (seen from behind)](cages/check/stand_3d.png)
+
+### What is in this folder
+
+```
+hardware/
+├── README.md, SHOPPING_LIST.md
+├── images/          pictures of the rig (*.jpg illustrations; cad/*.png exact renders)
+├── cages/
+│   ├── cages.py     all the parts + the fit check   (python hardware/cages/cages.py check)
+│   ├── render.py    the CAD pictures in images/cad/ (python hardware/cages/render.py)
+│   ├── stl/         what to print
+│   └── check/       fit-check report, pictures and the whole assembly (STL / GLB)
+└── local/           your own working files (Bambu projects, PDFs, orders): git-ignored, never published
+```
 
 ## One cage
 
