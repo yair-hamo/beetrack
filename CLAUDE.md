@@ -18,7 +18,8 @@ beetrack/                     ← repository root (github.com/yair-hamo/beetrack
 ├── LICENSE                   MIT
 ├── pyproject.toml            package metadata; version
 ├── config/default.yaml       all analysis parameters (regenerate: beetrack config-dump -o config/default.yaml)
-├── hardware/                 bee cages + stand: README, SHOPPING_LIST, cages/cages.py → cages/stl/ + cages/check/ (fit check)
+├── hardware/                 bee cages + stand: README, SHOPPING_LIST, cages/cages.py → cages/stl/ + cages/check/ (fit check),
+│                             cages/render.py → images/cad/ (exact renders); images/*.jpg = AI illustrations; local/ git-ignored
 ├── docs/                     HARDWARE (older webcam plan) · ARCHITECTURE · PIPELINE ·
 │   │                         DATA_FORMATS · API · VALIDATION · SLEAP
 │   └── assets/               README GIFs (annotated, paths, heatmap) + concept drawing
@@ -261,7 +262,8 @@ occasionally hits a render timeout when the machine is busy; re-run before assum
   Feeder plugs (`feed_plug.stl`) close unused feeder holes. Cage + foundation STLs are
   locked (`ALREADY_PRINTED`). Camera/light/box parts were removed for now. Parts and the fit check
   come from `hardware/cages/cages.py` (manifold3d + trimesh + scipy + matplotlib, not project dependencies);
-  `check` must end with ALL CHECKS PASSED. **Next software work** (after the camera stage): GenICam recorder
+  `check` must end with ALL CHECKS PASSED. The user's own working files (Bambu .3mf projects, PDFs, order lists)
+  live in `hardware/local/` (git-ignored): never commit them. **Next software work** (after the camera stage): GenICam recorder
   with live crop into one video per cage (10-min pieces), near-live analysis per piece and a live dashboard,
   then a final whole-run pass.
 
