@@ -7,8 +7,10 @@ Fit check (python hardware/cages/cages.py check)
 [OK ] foundation.stl prints without supports: no point of any overhang is more than 0.0 mm from material below it (limit 10.5: a 21 mm bridge)
 [OK ] qc_cap.stl: one closed solid (1 piece), 18.0 x 18.0 x 6.6 mm fits the P2S bed
 [OK ] qc_cap.stl prints without supports: no point of any overhang is more than 0.0 mm from material below it (limit 10.5: a 21 mm bridge)
-[OK ] stand.stl: one closed solid (1 piece), 247.2 x 158.0 x 236.8 mm fits the P2S bed
-[OK ] stand.stl prints without supports: no point of any overhang is more than 10.2 mm from material below it (limit 10.5: a 21 mm bridge); widest ledges/half-bridges 10.2, 3.0, 2.6, 2.4 mm
+[OK ] feed_plug.stl: one closed solid (1 piece), 16.0 x 16.0 x 8.1 mm fits the P2S bed
+[OK ] feed_plug.stl prints without supports: no point of any overhang is more than 2.0 mm from material below it (limit 10.5: a 21 mm bridge); widest ledges/half-bridges 2.0 mm
+[OK ] stand.stl: one closed solid (1 piece), 249.2 x 175.0 x 222.0 mm fits the P2S bed
+[OK ] stand.stl prints without supports: no point of any overhang is more than 10.2 mm from material below it (limit 10.5: a 21 mm bridge); widest ledges/half-bridges 10.2, 5.4, 5.2 mm
 [OK ] all 33 parts together, no part overlaps another
 [OK ] 12 feeder holes open from behind the stand into the bees (a 10.45 mm tube passes straight through cage and foundation; nothing of the stand behind them)
 [OK ] 3 queen-cell holders (flange 22 mm, 8 mm above the top) sit in the top holes without hitting the cage
@@ -23,11 +25,12 @@ Fit check (python hardware/cages/cages.py check)
 [OK ] even if the ribs squash unevenly and the sheet sits 0.15 mm off to any side, a 10.15 mm tube passes all 3 holes
 [OK ] caps are a press fit: stem core Ø 12.7 (0.15 mm gap), 6 ribs press 0.30 mm into the Ø 13 hole; only the ribs touch
 [OK ] caps stick out 1.6 mm (holders 8 mm)
-[OK ] every cage slides straight out to the front and back in, with 3 queen cells on top and the 3 feeders still in: nothing of the stand is behind the feeder holes or over the holders
-[OK ] each cage is held on its own: ledges under it, runners over its back, the back stop behind and the hooks 0.15 mm in front of it; moved 0.5 mm any way (or its front lifted 2°) it hits the stand, and what stops it going forward is only the hooks
-[OK ] click: each tongue (3.5 x 10.5 mm, 44 mm long) springs 2.2 mm aside as the cage passes (bending strain 0.6 %, PETG takes ~4 %); estimated push to click in ~8 N, pull to take out ~17 N (~1.7 kg) without friction; or press the 2 tongues outward and it slides out freely
-[OK ] nothing of the stand is in front of the 4 windows (camera view)
-[OK ] air: 99 % of the side vents face open air (within 2 mm of the cage wall nothing of the stand is in front of them)
-[OK ] top cages: the glass slides straight up and out with the cage in the stand (nothing of the stand over the glass slot); bottom cages: slide the cage out first
-[OK ] 22 mm between the rows: the bottom cages' holders (sticking out 8 mm) have 14 mm free above them, to grip a holder or a cap
-[OK ] stable on a table: it tips only past 39° backward, 38° forward, 51° sideways (centre of weight 99 mm high); for a fixed camera distance bolt it to a 2020 profile
+[OK ] feeder plugs (close a feeder hole you don't use, from behind): stem Ø 10.2 (0.15 mm gap), 6 ribs press 0.3 mm into the wall; 6.5 mm long, through the back wall and the foundation, 0.5 mm short of the cell tops; flange 1.6 mm behind the cage
+[OK ] every cage comes out with 3 queen cells on top and its 3 feeders still in: lift 46 mm, then forward (in: the reverse); nothing of the stand or the other cages is in the way
+[OK ] each cage is held in its own channel: moved 0.5 mm forward, back, left, right or down, or tipped 2° forward or back, it hits the stand; it only lifts straight up
+[OK ] the cages sit tight: 24 vertical ribs on the flanges (6 per cage, tapered at the top) press 0.15 mm into the cages front-to-back; nothing else touches (0.3 mm at the sides)
+[OK ] nothing of the stand is in front of the 4 windows; the top windows start 9 mm above the bottom cages' queen-cell holders. The top row is 32 mm further from the camera (focus depth at f/5.6 is about ±50 mm; each cage gets its own mm scale)
+[OK ] air: 100 % of the side vents face open air (within 2 mm of the cage wall nothing of the stand is in front of them)
+[OK ] on all 4 cages, with the cages in the stand: the queen-cell holders lift straight out (with their 30 mm cells) and the glass slides straight up and out: nothing is above any cage
+[OK ] feeder plugs fit in all 12 holes with the cages in the stand
+[OK ] stable on a table: it tips only past 44° backward, 45° forward, 55° sideways (centre of weight 89 mm high); for a fixed camera distance bolt it to a 2020 profile

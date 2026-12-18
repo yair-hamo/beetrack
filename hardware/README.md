@@ -1,7 +1,7 @@
 # Bee cages and stand
 
-Four white cages, each holding **exactly 10 marked workers** and up to **3 queen cells**, held side by
-side in one stand so a single camera can film all four at once. This folder covers what is being built now:
+Four white cages, each holding **exactly 10 marked workers** and up to **3 queen cells**, held in one
+stand, two rows so a single camera can film all four at once. This folder covers what is being built now:
 **the cages and the stand**. The camera and light come later (see the end of this page).
 
 - **What to print:** [`cages/stl/`](cages/stl/), made by [`cages/cages.py`](cages/cages.py).
@@ -52,7 +52,7 @@ side in one stand so a single camera can film all four at once. This folder cove
   ribs** that press **0.3 mm** into the 13 mm hole (they reach Ø 13.6). The ribs are tapered at the bottom so
   the cap starts in easily. Too tight: set `CAP_PRESS` to 0.2.
 - **Vents**: 23 horizontal slits per side, 1.8 mm high (bees can't pass), with 1.8 mm bars between them, over
-  the whole height of both side walls. The stand's fins have windows beside them.
+  the whole height of both side walls. The stand's posts have windows beside them.
 - **2 round sockets** (Ø 10.3 × 2.2 mm) in the back of the cage, at the upper corners: made for the first
   rack's pegs. The new stand doesn't use them; they stay because the cages are already printed.
 
@@ -74,43 +74,47 @@ The cage is made **as shallow as the queen-cell holders allow**, so bees can't t
 
 ## The stand
 
-`stand.stl`, **247 × 158 × 237 mm**, one print, no supports, about 160–200 g. It replaces the first design's
-rack + stand: the rack hid the cages in closed pockets, so you couldn't get to the glass, and a cage couldn't
-come out with its feeders in (they went through the rack's back wall).
+`stand.stl`, **249 × 175 × 222 mm**, one print, no supports. It replaces the first design's rack + stand: the
+rack hid the cages in closed pockets, so you couldn't reach the glass, and a cage couldn't come out with its
+feeders in (they went through the rack's back wall).
 
-**Each cage is held on its own by a pair of upright fins ("arms"), and nothing covers its top, back or front.**
+**The top row stands 32 mm behind the bottom row, so nothing is above any cage.** That one change makes
+everything else simple:
 
-- **Slide in, click.** Push the cage in from the front, between its two fins, along two **ledges** under its
-  side walls. Near the end a **springy tongue** at the front of each fin rides over the cage's side and its
-  **hook clicks over the cage's front edge** (the 5 mm strip beside the window, so the camera sees the whole
-  window). The cage stops against a **back stop**, an upside-down V behind it. Now it can't move any way:
-  ledges under it, **runners** over the back of its top, the back stop behind it, the fins at its sides (0.3 mm
-  play) and the hooks in front (0.15 mm play).
-- **Pull out.** Pull the cage straight forward: the hooks' back faces are 55° ramps, so a firm pull (~1.5–2 kg,
-  estimated) springs the tongues aside. Or press the two tongues outward with your fingertips and it slides
-  out freely. Stiffer or softer: `LOCK_ANGLE` (90 = never lets go by pulling), `TONGUE_T`, `HOOK`.
-- **Feeders stay in.** Nothing of the stand is behind the feeder holes, so a cage slides out and back in with its
-  3 feeders in place (tested with tubes sticking out 40 mm behind). Feeders are pushed in and refilled from
-  behind, with the cage in the stand.
-- **Glass and queen cells.** Nothing is over a cage: on the **top cages the glass slides straight up and out**
-  with the cage in the stand, and holders go in and out from above. The **bottom cages** have 22 mm under the
-  top cages: enough to grip a holder or a cap (14 mm free above them), not to lift the glass or a 30 mm queen
-  cell out, so slide a bottom cage out first (two seconds, feeders stay in).
-- **Air.** The fins have a window beside each cage's vents: 99 % of the vent area faces open air.
-- **Same place every time.** Ledge, back stop and fins set each cage's position, so the 4 crops stay put.
-  The 4 glasses are in one plane.
-- **Strong but light:** the fins stand on a frame of beams (6 mm high; the centre beam 9 mm), braced front
-  and back by open triangles. The two middle fins are joined into one column at the back. Each back stop
-  ties its two fins together.
-- **On a table:** it tips only past ~38°. Four shallow recesses underneath take 10 mm stick-on rubber feet.
+- **Drop in, lift out.** Each cage has its own **channel**: on each side a solid post, a **back flange** behind the
+  cage's back corner (the back stop, full height) and a **front flange** in front of its front corner (only the
+  lowest 45 mm, beside the window). The cage stands on two **ledges**. To put a cage in, hold it above its place
+  and lower it: the bevelled tops of the flanges lead it in. To take it out: **lift it 46 mm, then pull it
+  forward.** No springs, no catches, nothing thin.
+- **It sits tight.** 6 small vertical ribs per cage on the flanges press **0.15 mm** into the cage front-to-back,
+  so it doesn't rattle. Moved 0.5 mm forward, back, sideways or down, or tipped, it hits the stand: it can only
+  lift straight up.
+- **Everything stays reachable with the cages in place, on all 4 cages:**
+  - **queen-cell holders** lift straight out (with their 30 mm cells) and drop back in;
+  - **the glass** slides straight up and out;
+  - **feeders** are pushed in and out from behind (nothing of the stand is behind the feeder holes; the bottom
+    row's feeders reach under the top row);
+  - **a cage comes out with its feeders and holders still in** (tested with tubes sticking out 40 mm behind).
+- **Camera:** nothing of the stand is in front of the 4 windows. The top windows start 9 mm above the bottom
+  cages' queen-cell holders, so the holders don't hide them. The top row is 32 mm further from the camera: well
+  inside the lens's depth of focus (about ±50 mm at f/5.6); the software sets each cage's mm scale separately.
+- **Air:** the posts have a window beside every cage's vents, so 100 % of the vent area faces open air.
+- **Strong:** 3 solid posts (8, 12 and 8 mm thick) as deep as both rows (72 mm front to back), stiffened
+  sideways by the flanges, on a frame of beams, with open triangles to the front and back of the base on the
+  outer posts. About 170–230 g of PETG (3 walls, 15 % infill).
+- **On a table:** it tips only past ~44°. Four shallow recesses underneath take 10 mm stick-on rubber feet.
 - **On a rail (for the camera, later):** underneath is a groove that fits a **2020 aluminium profile** running
-  towards the camera, with **2 countersunk M5 holes** for screws into T-nuts. Bolt the stand and the camera to
-  the same profile, and the camera distance is fixed and repeatable. Reference: the front face of the glass is
-  **35.5 mm behind the stand's front M5 hole**, so measure the camera distance from that hole.
+  towards the camera, with **2 countersunk M5 holes** for screws into T-nuts. Reference: the front face of the
+  glass is **30.5 mm (bottom row) and 62.5 mm (top row) behind the stand's front M5 hole**.
+
+**Feeder plugs** (`feed_plug.stl`, 12): close any feeder hole you don't use, from behind. Like the caps: a
+Ø 10.2 mm stem with **6 ribs pressing 0.3 mm** into the hole, long enough to fill the back wall and the
+foundation (it stops 0.5 mm short of the cell tops), a thin 16 mm flange and a small pry groove. Too tight:
+`PLUG_PRESS` 0.2.
 
 Order of work with a cage: foundation in; glass down from the top; bees in (through a queen-cell hole, or
-with the glass part-way up); queen-cell holders and caps in; slide the cage into the stand until it clicks;
-push the feeders in from behind. To open it: pull the cage out (feeders can stay), holders and caps out, glass up.
+with the glass part-way up); queen-cell holders and caps in; lower the cage into its channel; push the feeders
+(or plugs) in from behind. All of this can also be done with the cage already in the stand.
 
 ## The fit check
 
@@ -136,11 +140,13 @@ tests it), and tests it:
 - the queen-cell holders fit their holes, miss the foundation and the glass, the glass slides up and out once they are
   removed, and **with them in place the glass is held down**;
 - the glass fits its grooves; the foundation is a press fit (only its ribs touch the walls, 0.15 mm deep), its feeder holes are exactly the cage's (same diameter, same centres), and it goes in and out through the front;
-- **every cage slides out and back in with 3 queen cells on top and its 3 feeders still in**;
-- **each cage is held on its own:** moved 0.5 mm in any direction (or its front lifted 2°) it hits the stand,
-  and what stops it going forward is only the hooks; the click's spring strain and forces are estimated;
+- the feeder plugs press-fit the feeder holes (only their ribs touch);
+- **every cage comes out (lift 46 mm, then forward) with 3 queen cells on top and its 3 feeders still in**, past
+  the stand and the other 3 cages;
+- **each cage is held in its own channel:** moved 0.5 mm forward, back, sideways or down, or tipped 2°, it hits
+  the stand; only the grip ribs touch it, 0.15 mm deep;
 - nothing of the stand is in front of the 4 windows (camera view), and the side vents face open air;
-- the top cages' glass slides straight up and out with the cages in the stand;
+- **on all 4 cages, in the stand, the queen-cell holders and the glass lift straight out**;
 - the stand is stable on a table.
 
 Results: [`check/check_report.txt`](cages/check/check_report.txt), the picture above, and the whole assembly as
@@ -155,10 +161,11 @@ check again; it ends with `ALL CHECKS PASSED` or names what doesn't fit.
 | `cage` | 4 (+1 spare) | white | back wall on the bed (as exported); 0.2 mm layers, 4 walls, 20 % infill; no supports |
 | `foundation` | 4 (+1) | white or natural | flat, cells up (as exported); 0.12 mm layers so the cell walls come out clean |
 | `qc_cap` | 12 | white | flat top on the bed, stem up (as exported); no supports |
-| `stand` | 1 | any | as exported (base down, fins up); 3 walls, 15 % infill; no supports |
+| `feed_plug` | 12 | white | flange on the bed, stem up (as exported); no supports |
+| `stand` | 1 | any | as exported (base down, posts up); 3 walls, 15 % infill; no supports |
 
-PETG, not PLA: PLA softens in a warm bee room. The stand's tongues, hooks and fins all print standing up,
-so they come out strong in the direction they bend; every overhang is 45° or a short bridge.
+PETG, not PLA: PLA softens in a warm bee room. The stand prints standing up: posts and flanges are vertical,
+every overhang is 45° or a short bridge (the longest is the 20 mm rail groove).
 
 **Test before printing all of them:** print one cage, one foundation and one cap. Check the glass slides
 freely, the holder and the feeder tubes fit their holes, and the cap is snug. Then measure and correct

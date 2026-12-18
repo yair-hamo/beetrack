@@ -12,6 +12,7 @@ What one cage needs (print / buy):
     cage.stl          1   white PETG   the cage: 3 feeder holes (back, low) + 3 queen-cell holes (top)
     foundation.stl    1   white/natural the comb foundation sheet that lies against the inside of the back wall
     qc_cap.stl        3   white PETG   caps that close the queen-cell holes that are not used
+    feed_plug.stl     3   white PETG   plugs that close the feeder holes that are not used (from behind)
     glass             1   2 mm glass, 104 x 97 mm (see GLASS_W / GLASS_L below), slides in from the top
 And for the 4 cages: stand.stl (1). Optional: 2 x M5 screws + T-nuts to bolt it onto a 2020 profile.
 
@@ -94,6 +95,12 @@ CAP_FLANGE_D = 18.0               # as printed (22 would cover the whole glass e
 CAP_FLANGE_T = 1.6
 CAP_PRY_W, CAP_PRY_D = 4.0, 1.0   # small groove under one edge of the flange: lift the cap with a screwdriver tip
 
+# plug for a feeder hole you don't use (from behind, like the caps: press fit with ribs)
+PLUG_STEM_D = FEED_D - 0.3        # 0.15 mm gap all round
+PLUG_STEM_L = BACK_T + FOUND_T - 0.5   # through the back wall and the foundation, to just behind the cell tops
+PLUG_RIBS, PLUG_RIB_D, PLUG_PRESS, PLUG_RIB_LEAD = 6, 1.2, 0.3, 1.0
+PLUG_FLANGE_D, PLUG_FLANGE_T = 16.0, 1.6
+
 # vents (bees can't pass 1.8 mm)
 VENT_W, VENT_PITCH = 1.8, 3.6   # slit height, slit-to-slit (1.8 mm bars between slits)
 
@@ -102,40 +109,35 @@ VENT_W, VENT_PITCH = 1.8, 3.6   # slit height, slit-to-slit (1.8 mm bars between
 SOCKET_D, SOCKET_T = 10.3, 2.2
 SOCKET_X, SOCKET_Z = 38.0, 80.0   # from the cage centre / from the cage bottom
 
-# stand: 4 cages, each held on its own by a pair of upright fins ("arms"). Nothing covers a cage's top, back or
-# front: the cage slides in from the front and clicks in; with the feeders still in, it slides out the same way.
-#   ledge   under each side of the cage (it rests on them)
-#   runner  over each side of its top, at the back: the cage can't lift
-#   chevron behind it (an upside-down V): the back stop, clear of the feeder holes
-#   tongue  a springy strip at the front of each fin, with a hook that clicks over the cage's front edge
-HOLD_CLR = 0.3          # cage <-> fins, ledges, runners
-FIN_T = 5.0             # fin thickness
-MID_GAP = 6.0           # between the two middle fins (the middle tongues spring into it)
-ROW_GAP = 22.0          # bottom cage top -> top cage bottom (queen-cell holders stick out 8 mm)
-Z_LOW = 12.0            # height of the bottom cages above the table
-FIN_Y0 = -6.0           # back of the fins (cage backs at y = 0)
-FIN_Y1 = 32.5           # front of the fins (cage fronts at y = CAGE_D = 27)
-WIN_Y = (8.5, 20.5)     # air window in each fin beside the cage's vents (the vents run y = 9..20)
-LEDGE_W = 3.0           # ledge reaches this far under the cage's 5 mm side wall
-RUN_W, RUN_T, RUN_Y1 = 2.2, 2.5, 23.0   # runner width, thickness, how far forward it reaches
-CHEVRON_T, CHEVRON_W = 5.0, 7.0         # back stop: thickness (y), strut width
-CHEVRON_Z0 = 25.0       # the struts start this high on the fins (feeder holes end at ~21) ...
-# ... and meet at the cage's middle, 55 mm higher (45 degrees, so they print without supports)
-TONGUE_T = 3.5          # springy tongue: thickness ...
-TONGUE_Z = (52.0, 96.0) # ... from-to height on the cage (rooted at the bottom, free at the top: 44 mm long)
-TONGUE_Y0 = 22.0        # ... from y = 22 to the front of the fin (10.5 mm wide); 1.5 mm slot behind it
-HOOK = 2.5              # the hook reaches this far over the cage's front edge (the 5 mm strip beside the window)
-HOOK_Z = (80.0, 95.0)   # hook height on the cage
-HOOK_PLAY = 0.15        # cage front -> hook, front to back
-LOCK_ANGLE = 55.0       # back face of the hook (holds the cage): degrees from the sliding direction.
-                        # 90 = it never lets go by pulling (squeeze the tongue out); lower = easier to pull out
-RAMP_ANGLE = 35.0       # front face of the hook (the cage pushes the tongue aside on the way in)
-PETG_E = 2000.0         # PETG stiffness (MPa), for the click-force estimate
-BACK_FOOT, FRONT_FOOT = -70.0, 88.0     # how far the base reaches behind / in front of the cage backs
+# stand: 2 x 2 cages, the TOP ROW SET BACK behind the bottom row, so nothing is above any cage. Every cage drops in
+# from above into its own channel between two posts and sits on 2 ledges: no springs, nothing thin. Its top (queen
+# cells, glass), back (feeders) and front (window) stay free: holders and glass come out with the cage in place, and
+# a cage lifts out with its feeders in.
+#   channel  per side of a cage: the post beside it, a BACK flange behind the back corner (the back stop, full height)
+#            and a FRONT flange in front of the front corner (the low part of the cage only, beside the window)
+#   ledge    under each side wall (the cage stands on them)
+#   ribs     small vertical ribs on the flanges press the cage front-to-back, so it sits tight and doesn't rattle
+# To take a cage out: lift it until it clears the front flanges (LIFT mm), then forward. Putting it in: the reverse;
+# the flanges are bevelled at the top so it finds its way.
+HOLD_CLR = 0.3          # cage <-> posts (sideways)
+POST_T = 8.0            # outer posts, thickness
+MID_T = 12.0            # the middle post (between the two columns)
+ROW_GAP = 12.0          # bottom cage top -> top cage bottom (the holders stick out 8 mm, in front of the top row)
+ROW_SETBACK_GAP = 5.0   # the top row stands behind the bottom row: its front this far behind the bottom
+                        # cages' backs, so nothing of the top row is over a bottom cage
+Z_LOW = 10.0            # bottom of the bottom cages (on their ledges)
+LEDGE_W = 3.0           # ledge reaches this far under the cage's 5 mm side wall (45 degrees underneath)
+FLANGE_BACK_T, FLANGE_BACK_W = 6.0, 8.3    # back flange: thickness (y), how far it reaches in behind the cage
+FLANGE_FRONT_T = 4.0    # front flange thickness (y); it reaches 3 mm in, over the 5 mm strip beside the window
+FLANGE_FRONT_H = 45.0   # front flange height (the cage lifts this much to come out)
+FLANGE_CLR = 0.3        # cage <-> flanges, front to back (the ribs take it up)
+GRIP_RIBS_D, GRIP_PRESS, GRIP_LEAD = 1.6, 0.15, 5.0   # vertical ribs on the flanges, press into the cage, top taper
+WIN_Y = (8.5, 20.5)     # air window in each post beside the cage's vents (the vents run y = 9..20 on the cage)
+BACK_FOOT, FRONT_FOOT = -95.0, 80.0     # how far the base reaches behind / in front of the bottom cages' backs
 STAND_T = 6.0           # base frame height
 SPINE_W, SPINE_H = 28.0, 9.0            # centre beam (over the 2020 groove, with the 2 M5 holes)
 FOOT_W, BAR_W, STRUT = 16.0, 10.0, 7.0  # side beams, cross bars, wing struts
-M5_Y = (-40.0, 60.0)    # the 2 M5 holes (for T-nuts in a 2020 profile), along the camera axis
+M5_Y = (-65.0, 55.0)    # the 2 M5 holes (for T-nuts in a 2020 profile), along the camera axis
 RAIL_W, RAIL_DEPTH = 20.4, 3.0           # groove underneath for a 2020 profile
 M5, M5_HEAD = 5.5, 10.4                  # M5 hole; countersunk head diameter
 
@@ -170,10 +172,12 @@ GLASS_W = GLASS_X1 - GLASS_X0                                       # glass to o
 GLASS_Z0 = Z_FLOOR - GROOVE + 0.5                                   # 0.5 mm above the bottom of the groove
 GLASS_L = CAGE_H - GLASS_Z0                                         # glass to order (height): top flush with the cage
 
-CX = MID_GAP / 2 + FIN_T + HOLD_CLR + CAGE_W / 2          # cage centres at x = -CX, +CX
-Z_HIGH = Z_LOW + CAGE_H + ROW_GAP                           # top cages
-STAND_W = 2 * (CX + CAGE_W / 2 + HOLD_CLR + FIN_T)
-FIN_TOP = Z_HIGH + CAGE_H + HOLD_CLR + RUN_T
+CX = MID_T / 2 + HOLD_CLR + CAGE_W / 2                      # cage centres at x = -CX, +CX
+Y_HIGH = -(CAGE_D + ROW_SETBACK_GAP)                                     # top cages: back face (bottom cages: 0)
+Z_HIGH = Z_LOW + CAGE_H + ROW_GAP
+STAND_W = 2 * (CX + CAGE_W / 2 + HOLD_CLR + POST_T)
+STAND_TOP = Z_HIGH + CAGE_H
+LIFT = FLANGE_FRONT_H + 1.0                                # lift a cage this much, then pull it forward
 GLASS_FRONT_Y = Y_GLASS + GLASS_CLR / 2 + GLASS_T
 
 # --------------------------------------------------------------------------- #
@@ -383,20 +387,16 @@ def qc_holder_dummy() -> Manifold:
 
 
 # --------------------------------------------------------------------------- #
-# stand (world: x centred, y = 0 at the backs of the cages, z = 0 on the table)
+# stand (world: x centred, y = 0 at the backs of the bottom cages, z = 0 on the table)
 # --------------------------------------------------------------------------- #
 def cage_origins():
-    """(x centre, z bottom) of the 4 cages: bottom-left, bottom-right, top-left, top-right."""
-    return [(-CX, Z_LOW), (CX, Z_LOW), (-CX, Z_HIGH), (CX, Z_HIGH)]
+    """(x centre, y of the back face, z bottom) of the 4 cages: bottom-left, bottom-right, top-left, top-right."""
+    return [(-CX, 0.0, Z_LOW), (CX, 0.0, Z_LOW), (-CX, Y_HIGH, Z_HIGH), (CX, Y_HIGH, Z_HIGH)]
 
 
-def fins():
-    """(x of the face towards the cage, direction from that face into the fin, cage x centre) for the 8 fins."""
-    out = []
-    for cx in (-CX, CX):
-        for side in (-1, 1):
-            out.append((cx + side * (CAGE_W / 2 + HOLD_CLR), side, cx))
-    return out
+def post_faces():
+    """(x of a post face, direction from the face into the post) for every face that holds a cage side."""
+    return [(cx + side * (CAGE_W / 2 + HOLD_CLR), side) for cx in (-CX, CX) for side in (-1, 1)]
 
 
 def yz_extrude(pts, xa, xb) -> Manifold:
@@ -411,120 +411,140 @@ def countersunk(x, y, z_top, length):
     return head + cyl_z(M5_HEAD, z_top - 0.01, z_top + 5, x, y) + cyl_z(M5, z_top - length, z_top, x, y)
 
 
-def opening(zc):
-    """Opening in a fin beside one cage (bottom at zc), as a y-z polygon: the air window beside the vents, the slot
-    behind the tongue, and the room over the tongue's free end. Its top edge climbs at 45 degrees towards the front,
-    so nothing above it has to bridge (the tongue is free, so it can't hold anything up)."""
-    y0, y1 = WIN_Y
-    zt = zc + TONGUE_Z[1] + 1.5 - (TONGUE_Y0 - y0)       # where the 45-degree top edge leaves the back post
-    yf = FIN_Y1 + 1
-    return [(y0, zc + 5), (y1, zc + 5), (y1, zc + TONGUE_Z[0]), (TONGUE_Y0, zc + TONGUE_Z[0]),
-            (TONGUE_Y0, zc + TONGUE_Z[1]), (yf, zc + TONGUE_Z[1]), (yf, zt + (yf - y0)), (y0, zt)]
+# y limits of the posts
+Y_POST0 = Y_HIGH - FLANGE_CLR - FLANGE_BACK_T - 1.0        # back (1 mm behind the top cages' back flanges)
+Y_POST1 = CAGE_D + FLANGE_CLR + FLANGE_FRONT_T + 1.0        # front (1 mm in front of the bottom front flanges)
+Y_POST1_HIGH = Y_HIGH + CAGE_D + FLANGE_CLR + FLANGE_FRONT_T + 1.0   # front beside the top cages
 
 
-def hook(xf, d, zc) -> Manifold:
-    """The hook on a tongue's inside face: a ramp at the front (the cage pushes the tongue aside), a steep back face
-    that holds the cage's front edge. xf = the fin face towards the cage, d = direction from it into the fin."""
-    lock = math.tan(math.radians(LOCK_ANGLE))
-    y_lock = CAGE_D + HOOK_PLAY - HOLD_CLR / lock        # so the cage's corner (HOLD_CLR off the fin) has HOOK_PLAY
-    y_tip = y_lock + HOOK / lock
-    y_end = min(y_tip + HOOK / math.tan(math.radians(RAMP_ANGLE)), FIN_Y1)
-    pts = [(-0.5, y_lock), (0.0, y_lock), (HOOK, y_tip), (0.0, y_end), (-0.5, y_end)]   # (u into the cage, y)
-    xy = [(xf - d * u, y) for u, y in pts]
-    if d < 0:
-        xy = xy[::-1]
-    h0, h1 = HOOK_Z
-    return CrossSection([xy], FillRule.NonZero).extrude(h1 - h0).translate([0, 0, zc + h0])
+def post_outline():
+    """Side outline (y, z) of a post: deep beside the bottom cage, stepping back at 45 degrees above its front
+    flanges to beside the top cage, and back again above the top cage's front flanges. Every edge facing down is
+    45 degrees or steeper, so it prints standing up without supports."""
+    zf, zfh = Z_LOW + FLANGE_FRONT_H, Z_HIGH + FLANGE_FRONT_H
+    y_back = Y_HIGH + WIN_Y[0]                              # back strip of the top cage (behind its vents)
+    return [(Y_POST0, 0), (Y_POST1, 0), (Y_POST1, zf), (Y_POST1_HIGH, zf + Y_POST1 - Y_POST1_HIGH),
+            (Y_POST1_HIGH, zfh), (y_back, zfh + Y_POST1_HIGH - y_back), (y_back, STAND_TOP), (Y_POST0, STAND_TOP)]
 
 
-def fin(xf, d, hooks=True) -> Manifold:
-    """One upright fin beside a column of 2 cages: back post, front post with a springy tongue for each cage, an air
-    window between them, a ledge under each cage and a runner over its top."""
-    xa, xb = sorted((xf, xf + d * FIN_T))
-    f = box(xa, xb, FIN_Y0, FIN_Y1, 0, FIN_TOP)
-    for zc in (Z_LOW, Z_HIGH):
-        f -= yz_extrude(opening(zc), xa - 1, xb + 1)
-        # the tongue is thinner than the fin (the outer 1.5 mm cut away), so it springs easily
-        t0 = xf + d * TONGUE_T
-        f -= box(*sorted((t0, xf + d * (FIN_T + 1))), TONGUE_Y0 - 0.01, FIN_Y1 + 1, zc + TONGUE_Z[0], zc + TONGUE_Z[1] + 0.01)
-    parts = [f]
-    for zc in (Z_LOW, Z_HIGH):
-        # ledge: flat on top (the cage stands on it), 45 degrees underneath
-        u0, u1 = sorted((xf + d * 0.5, xf - d * LEDGE_W))
-        top = box(u0, u1, FIN_Y0, FIN_Y1, zc - 0.8, zc)
-        root = box(*sorted((xf + d * 0.5, xf + d * 0.4)), FIN_Y0, FIN_Y1, zc - 0.8 - LEDGE_W - 0.5, zc)
-        parts.append(Manifold.hull(union([top, root])))
-        # runner over the top of the cage, at the back (stops the cage lifting; clear of the glass slot)
-        z = zc + CAGE_H + HOLD_CLR
-        parts.append(box(*sorted((xf + d * 0.5, xf - d * RUN_W)), FIN_Y0, RUN_Y1, z, z + RUN_T))
-        if hooks:
-            parts.append(hook(xf, d, zc))
-    return union(parts)
+def flange(xf, d, reach, y0, y1, z0, z1, bevel_at=None) -> Manifold:
+    """A flange on a post face: from 0.5 mm inside the post to `reach` in front of the face (towards the cage).
+    bevel_at = y of the face the cage slides along: its top edge gets a 45-degree lead-in."""
+    xa, xb = sorted((xf + d * 0.5, xf - d * reach))
+    if bevel_at is None:
+        return box(xa, xb, y0, y1, z0, z1)
+    b = 2.0
+    ya, yb = (y0 + b, y1) if abs(bevel_at - y0) < 1e-6 else (y0, y1 - b)
+    return Manifold.hull(union([box(xa, xb, y0, y1, z0, z1 - b), box(xa, xb, ya, yb, z1 - 0.01, z1)]))
 
 
-def chevron(cx, zc) -> Manifold:
-    """The back stop behind one cage: an upside-down V from the two fins up to the middle, at 45 degrees. It stays
-    clear of the feeder holes and the sockets."""
-    x_in = CAGE_W / 2 + HOLD_CLR + 1.0                  # strut ends sit 1 mm into the fins
-    rise = x_in                                          # 45 degrees
-    h = CHEVRON_W / 2
+def grip_rib(x, y, z0, h) -> Manifold:
+    """Vertical rib, tapered at the top so the cage starts over it easily."""
+    r = GRIP_RIBS_D / 2
+    return union([Manifold.cylinder(h - GRIP_LEAD, r, r, 24),
+                  Manifold.cylinder(GRIP_LEAD, r, r - 0.45, 24).translate([0, 0, h - GRIP_LEAD])]).translate([x, y, z0])
+
+
+def grip_ribs() -> Manifold:
+    """Ribs on the flanges: 2 on each back flange, 1 on each front flange; each presses GRIP_PRESS into the cage."""
+    r = GRIP_RIBS_D / 2
     out = []
-    for sx in (-1, 1):
-        a = box(cx + sx * x_in - h, cx + sx * x_in + h, -CHEVRON_T, 0, zc + CHEVRON_Z0 - h, zc + CHEVRON_Z0 + h)
-        b = box(cx - h, cx + h, -CHEVRON_T, 0, zc + CHEVRON_Z0 + rise - h, zc + CHEVRON_Z0 + rise + h)
-        out.append(Manifold.hull(union([a, b])))
-    return union(out)
+    for xf, d in post_faces():
+        for (yc, zc) in ((0.0, Z_LOW), (Y_HIGH, Z_HIGH)):
+            for u in (2.5, 6.5):                                   # back: behind the cage's back corner
+                out.append(grip_rib(xf - d * u, yc + GRIP_PRESS - r, zc, FLANGE_FRONT_H))
+            out.append(grip_rib(xf - d * 1.8, yc + CAGE_D - GRIP_PRESS + r, zc, FLANGE_FRONT_H))   # front
+    return Manifold.compose(out)
+
+
+def post(xa, xb) -> Manifold:
+    """A post (x = xa..xb) with its air windows beside the cages' vents."""
+    p = yz_extrude(post_outline(), xa, xb)
+    for yc, zc in ((0.0, Z_LOW), (Y_HIGH, Z_HIGH)):
+        top = Z_HIGH - 2 if zc == Z_LOW else STAND_TOP + 1
+        p -= box(xa - 1, xb + 1, yc + WIN_Y[0], yc + WIN_Y[1], zc + 5, top)
+    return p
 
 
 def wing(pts, xa, xb) -> Manifold:
     """Open triangle (3 struts) in a y-z plane."""
     cs = CrossSection([pts], FillRule.NonZero)
-    return yz_extrude_cs(cs - cs.offset(-STRUT, JoinType.Miter, 6.0), xa, xb)
-
-
-def yz_extrude_cs(cs, xa, xb) -> Manifold:
+    cs = cs - cs.offset(-STRUT, JoinType.Miter, 6.0)
     return cs.extrude(xb - xa).transform([[0, 0, 1, xa], [1, 0, 0, 0], [0, 1, 0, 0]])
 
 
-def stand(hooks: bool = True) -> Manifold:
-    """4 pairs of fins on a light base frame. hooks=False leaves the hooks off (to test the cage's path in and out)."""
+def stand(ribs: bool = True) -> Manifold:
+    """3 posts (left, middle, right) on a base frame; channels (flanges + ledges) for the 4 cages.
+    ribs=False leaves the grip ribs off (to test the cages' path in and out)."""
     W2 = STAND_W / 2
-    parts = []
-    # --- base frame: beams under the fins, cross bars, a centre beam over the 2020 groove ---------------------------
+    posts = [(-W2, -W2 + POST_T), (-MID_T / 2, MID_T / 2), (W2 - POST_T, W2)]
+    parts = [post(xa, xb) for xa, xb in posts]
+    # --- base frame -------------------------------------------------------------------------------------------------
     parts += [box(-W2, -W2 + FOOT_W, BACK_FOOT, FRONT_FOOT, 0, STAND_T), box(W2 - FOOT_W, W2, BACK_FOOT, FRONT_FOOT, 0, STAND_T),
               box(-SPINE_W / 2, SPINE_W / 2, BACK_FOOT, FRONT_FOOT, 0, SPINE_H),
               box(-W2, W2, BACK_FOOT, BACK_FOOT + BAR_W, 0, STAND_T), box(-W2, W2, FRONT_FOOT - BAR_W, FRONT_FOOT, 0, STAND_T),
-              box(-W2, W2, FIN_Y0, WIN_Y[0], 0, STAND_T), box(-W2, W2, WIN_Y[1], FIN_Y1, 0, STAND_T)]   # under the posts
-    # --- fins, back stops ------------------------------------------------------------------------------------------
-    for xf, d, cx in fins():
-        xa, xb = sorted((xf, xf + d * FIN_T))
-        parts.append(fin(xf, d, hooks))
-        # wings: open triangles behind and in front of each fin, down to the ends of the base (45 degrees)
-        parts.append(wing([(BACK_FOOT, 1), (FIN_Y0 + 1, 1), (FIN_Y0 + 1, 1 + FIN_Y0 + 1 - BACK_FOOT)], xa, xb))
-        parts.append(wing([(FIN_Y1 - 1, 1), (FRONT_FOOT, 1), (FIN_Y1 - 1, 1 + FRONT_FOOT - FIN_Y1 + 1)], xa, xb))
-    for cx, zc in cage_origins():
-        parts.append(chevron(cx, zc))
-    # the two middle fins are one column at the back (between them) and tied at the front below the tongues
-    g = MID_GAP / 2 + 0.5
-    parts.append(box(-g, g, FIN_Y0, WIN_Y[0], 0, FIN_TOP))
-    zt_low = opening(Z_LOW)[6][1]                        # top of the bottom opening, at the front
-    for z0, z1 in ((0, Z_LOW + TONGUE_Z[0] - 2), (zt_low + 1, Z_HIGH + TONGUE_Z[0] - 2)):
-        parts.append(box(-g, g, WIN_Y[1], FIN_Y1, z0, z1))
+              box(-W2 + 0.3, W2 - 0.3, Y_POST0 + 0.3, Y_POST0 + BAR_W, 0, STAND_T), box(-W2 + 0.3, W2 - 0.3, Y_POST1 - BAR_W, Y_POST1 - 0.3, 0, STAND_T)]
+    # wings: open triangles in front of and behind each post, down to the ends of the base (45 degrees)
+    for xa, xb in (posts[0], posts[2]):          # (the middle post is thicker; the M5 holes sit under its line)
+        parts.append(wing([(BACK_FOOT, 1), (Y_POST0 + 0.6, 1), (Y_POST0 + 0.6, 1 + Y_POST0 + 0.6 - BACK_FOOT)], xa, xb))
+        parts.append(wing([(Y_POST1 - 0.6, 1), (FRONT_FOOT, 1), (Y_POST1 - 0.6, 1 + FRONT_FOOT - Y_POST1 + 0.6)], xa, xb))
+    # --- channels: ledges and flanges on every post face ------------------------------------------------------------
+    for xf, d in post_faces():
+        for yc, zc in ((0.0, Z_LOW), (Y_HIGH, Z_HIGH)):
+            yb0, yb1 = yc - FLANGE_CLR - FLANGE_BACK_T, yc - FLANGE_CLR          # back flange
+            yf0, yf1 = yc + CAGE_D + FLANGE_CLR, yc + CAGE_D + FLANGE_CLR + FLANGE_FRONT_T   # front flange
+            # ledge: flat on top (the cage stands on it), 45 degrees underneath
+            u0, u1 = sorted((xf + d * 0.5, xf - d * LEDGE_W))
+            top = box(u0, u1, yb0 + 0.2, yf1 - 0.2, zc - 0.8, zc)   # (ends set in a little: no flush faces)
+            root = box(*sorted((xf + d * 0.5, xf + d * 0.4)), yb0 + 0.2, yf1 - 0.2, zc - 0.8 - LEDGE_W - 0.5, zc)
+            parts.append(Manifold.hull(union([top, root])))
+            parts.append(flange(xf, d, FLANGE_BACK_W, yb0, yb1, zc - 0.8, zc + CAGE_H))
+            parts.append(flange(xf, d, HOLD_CLR + 3.0, yf0, yf1, zc - 0.8, zc + FLANGE_FRONT_H, bevel_at=yf0))
+    if ribs:
+        parts.append(grip_ribs())
     s = union(parts)
     # --- holes ------------------------------------------------------------------------------------------------------
     s -= box(-RAIL_W / 2, RAIL_W / 2, BACK_FOOT - 1, FRONT_FOOT + 1, -1, RAIL_DEPTH)
     for y in M5_Y:
         s -= countersunk(0, y, SPINE_H, SPINE_H + 1)
-    # 4 recesses for stick-on rubber feet (10 mm), in the corners, so it does not slide on a table
     for x in (-W2 + FOOT_W / 2, W2 - FOOT_W / 2):
         for y in (BACK_FOOT + BAR_W / 2 + 1, FRONT_FOOT - BAR_W / 2 - 1):
             s -= cyl_z(10.5, -0.01, 0.8, x, y)
     return s
 
 
+def pressed_stand() -> Manifold:
+    """The stand with the 4 cages in: the rib tips squashed flat against the cages."""
+    return stand() - union([box(x - CAGE_W / 2, x + CAGE_W / 2, y, y + CAGE_D, z, z + CAGE_H) for x, y, z in cage_origins()])
+
+
 def feeder() -> Manifold:
     """Rough feeder tube (not printed, only for the fit check): sits in a feeder hole, sticks out 40 mm behind."""
     return cyl_y(FEED_D - 0.3, -40.0, Y_BEE0 + 3, 0, Z_FLOOR + FEED_Z)
+
+
+def feed_plug() -> Manifold:
+    """Closes a feeder hole from behind (plug in the hole at x = 0): stem + press ribs, a thin flange, a pry groove."""
+    zc = Z_FLOOR + FEED_Z
+    stem = cyl_y(PLUG_STEM_D, -0.5, PLUG_STEM_L, 0, zc)
+    fl = cyl_y(PLUG_FLANGE_D, -PLUG_FLANGE_T, 0.0, 0, zc)
+    r = PLUG_RIB_D / 2
+    rc = FEED_D / 2 + PLUG_PRESS - r
+    one = union([Manifold.cylinder(PLUG_STEM_L - PLUG_RIB_LEAD + 0.5, r, r, 24).translate([0, 0, -0.5]),
+                 Manifold.cylinder(PLUG_RIB_LEAD, r, r - 0.35, 24).translate([0, 0, PLUG_STEM_L - PLUG_RIB_LEAD])])
+    one = one.rotate([-90, 0, 0])                                 # along +y
+    ribs = [one.translate([rc * math.cos(a), 0, zc + rc * math.sin(a)])
+            for a in (2 * math.pi * (k + 0.5) / PLUG_RIBS for k in range(PLUG_RIBS))]
+    p = union([stem, fl] + ribs)
+    p -= box(-CAP_PRY_W / 2, CAP_PRY_W / 2, -PLUG_FLANGE_T - 1, -PLUG_FLANGE_T + CAP_PRY_D, zc + PLUG_STEM_D / 2, zc + PLUG_FLANGE_D / 2 + 1)
+    return p
+
+
+def pressed_plug() -> Manifold:
+    """The plug as it sits in its hole: rib tips squashed against the hole wall."""
+    zc = Z_FLOOR + FEED_Z
+    ring = cyl_y(FEED_D + 2, -0.0, PLUG_STEM_L + 1, 0, zc) - cyl_y(FEED_D, -1, PLUG_STEM_L + 2, 0, zc)
+    return feed_plug() - ring
 
 
 # --------------------------------------------------------------------------- #
@@ -552,7 +572,8 @@ PARTS = {
     "cage": (cage, on_back, "4 (+1 spare)", "white", "back wall on the bed, no supports"),
     "foundation": (foundation, flat_front_up, "4 (+1)", "white / natural", "flat, cells up, 0.12 mm layers"),
     "qc_cap": (qc_cap, lambda m: m.rotate([180, 0, 0]), "12", "white", "flat top on the bed, stem up: no supports"),
-    "stand": (stand, lambda m: m, "1", "any", "as modelled (base down, fins up), no supports"),
+    "feed_plug": (feed_plug, lambda m: m.rotate([90, 0, 0]), "12", "white", "flange on the bed, stem up: no supports"),
+    "stand": (stand, lambda m: m, "1", "any", "as modelled (base down, posts up), no supports"),
 }
 
 
@@ -583,15 +604,14 @@ def assembly():
     """Every printed part in place: the stand, 4 cages each with foundation and 3 caps (no glass), plus rough feeder
     tubes in the 12 feeder holes (not printed; they show the feeders stay in). Returns {name: Manifold}."""
     c, f, cap, fd = cage(), foundation(), pressed_cap(), feeder()
-    parts = {"stand": stand()}
-    for i, (x, z) in enumerate(cage_origins(), 1):
-        at = [x, 0, z]
-        parts[f"cage{i}"] = c.translate(at)
-        parts[f"foundation{i}"] = pressed(f).translate(at)   # ribs squashed, as in the cage
+    parts = {"stand": pressed_stand()}
+    for i, (x, y, z) in enumerate(cage_origins(), 1):
+        parts[f"cage{i}"] = c.translate([x, y, z])
+        parts[f"foundation{i}"] = pressed(f).translate([x, y, z])   # ribs squashed, as in the cage
         for j, qx in enumerate(QC_X, 1):
-            parts[f"cap{i}.{j}"] = cap.translate([x + qx, QC_YW, z])
+            parts[f"cap{i}.{j}"] = cap.translate([x + qx, y + QC_YW, z])
         for j, fx in enumerate(FEED_X, 1):
-            parts[f"feeder{i}.{j}"] = fd.translate([x + fx, 0, z])
+            parts[f"feeder{i}.{j}"] = fd.translate([x + fx, y, z])
     return parts
 
 
@@ -659,9 +679,9 @@ def check() -> bool:
     # 3. feeder holes are open from behind: a tube passes straight from behind the stand, through cage and foundation
     solid = union([p for n, p in parts.items() if not n.startswith("feeder")])
     blocked = []
-    for i, (x, z) in enumerate(cage_origins(), 1):
+    for i, (x, y, z) in enumerate(cage_origins(), 1):
         for fx in FEED_X:
-            probe = cyl_y(FEED_D - 0.05, BACK_FOOT - 5, Y_BEE0 + 2, x + fx, z + Z_FLOOR + FEED_Z)
+            probe = cyl_y(FEED_D - 0.05, BACK_FOOT - 5, y + Y_BEE0 + 2, x + fx, z + Z_FLOOR + FEED_Z)
             v = (probe ^ solid).volume()
             if v > TOL:
                 blocked.append(f"cage{i} x={fx:+.0f}: {v:.1f} mm3")
@@ -770,89 +790,106 @@ def check() -> bool:
     cap_h = CAP_FLANGE_T
     report(cap_h <= QC_ABOVE, f"caps stick out {cap_h:.1f} mm (holders {QC_ABOVE:.0f} mm)")
 
-    # 6. every cage slides in and out from the front: with 3 queen-cell holders on top and the 3 feeders still in
-    #    (tubes sticking out 40 mm behind). Tested against the stand without its hooks (the tongues spring aside).
-    st, st0 = stand(), stand(hooks=False)
+    # 5c. the feeder plugs are a press fit in the feeder holes: only the rib tips touch, PLUG_PRESS into the wall
+    pl, pl0 = feed_plug(), feed_plug() - union([cyl_y(FEED_D + 2 * PLUG_PRESS + 0.2, -0.01, PLUG_STEM_L + 1, 0, Z_FLOOR + FEED_Z)
+                                                  - cyl_y(PLUG_STEM_D + 0.01, -1, PLUG_STEM_L + 2, 0, Z_FLOOR + FEED_Z)])
+    cf = c + pressed(f)
+    v_core = sum((pl0.translate([fx, 0, 0]) ^ cf).volume() for fx in FEED_X)
+    v_rib = sum((pl.translate([fx, 0, 0]) ^ cf).volume() for fx in FEED_X)
+    v_out = sum(((pl.translate([fx, 0, 0]) ^ cf) - cyl_y(FEED_D + 2 * PLUG_PRESS + 0.05, -1, PLUG_STEM_L + 1, fx, Z_FLOOR + FEED_Z)).volume()
+                for fx in FEED_X)
+    report(v_core < TOL and v_rib > TOL and v_out < TOL and PLUG_STEM_L < Y_BEE0,
+           f"feeder plugs (close a feeder hole you don't use, from behind): stem Ø {PLUG_STEM_D:.1f} "
+           f"({(FEED_D - PLUG_STEM_D) / 2:.2f} mm gap), {PLUG_RIBS} ribs press {PLUG_PRESS} mm into the wall; "
+           f"{PLUG_STEM_L:.1f} mm long, through the back wall and the foundation, {Y_BEE0 - PLUG_STEM_L:.1f} mm short of the "
+           f"cell tops; flange {PLUG_FLANGE_T} mm behind the cage")
+
+    # 6. every cage goes in from above and comes out the same way: lift LIFT mm (clear of the front flanges), then
+    #    forward. Tested with 3 queen-cell holders on top and the 3 feeders still in (tubes 40 mm out the back),
+    #    against the stand without its grip ribs (they only squash 0.15 mm) and the other 3 cages in place.
+    st, st0 = stand(), stand(ribs=False)
     loaded = c + holders + union([feeder().translate([fx, 0, 0]) for fx in FEED_X])
     blocked = []
-    for i, (x, z) in enumerate(cage_origins(), 1):
-        s = union([loaded.translate([x, dy, z]) for dy in np.arange(0, FRONT_FOOT, 2.0)])
-        v = (s ^ st0).volume()
+    for i, (x, y, z) in enumerate(cage_origins(), 1):
+        others = union([c.translate(list(o)) + holders.translate(list(o)) for j, o in enumerate(cage_origins(), 1) if j != i])
+        path = [loaded.translate([x, y, z + dz]) for dz in np.arange(0, LIFT + 2, 2.0)]
+        path += [loaded.translate([x, y + dy, z + LIFT]) for dy in np.arange(0, FRONT_FOOT + 10, 3.0)]
+        v = (union(path) ^ (st0 + others)).volume()
         if v > TOL:
             blocked.append(f"cage {i}: {v:.1f} mm3")
-    report(not blocked, "every cage slides straight out to the front and back in, with 3 queen cells on top and the 3 "
-           "feeders still in: nothing of the stand is behind the feeder holes or over the holders"
+    report(not blocked, f"every cage comes out with 3 queen cells on top and its 3 feeders still in: lift {LIFT:.0f} mm, "
+           f"then forward (in: the reverse); nothing of the stand or the other cages is in the way"
            + ("" if not blocked else ": " + "; ".join(blocked)))
 
-    # 7. the click: in place, the cage touches nothing but rests on the ledges and against the back stop; the hooks
-    #    stand HOOK_PLAY in front of it. It can't move any way, only out to the front once the tongues spring aside.
-    cages_w = {i: c.translate([x, 0, z]) for i, (x, z) in enumerate(cage_origins(), 1)}
-    moves = {"forward": [0, 0.5, 0], "back": [0, -0.5, 0], "down": [0, 0, -0.5], "up": [0, 0, 0.5],
-             "left": [-0.5, 0, 0], "right": [0.5, 0, 0]}
-    free = []
-    for i, cw in cages_w.items():
-        for n, mv in moves.items():
-            if (cw.translate(mv) ^ st).volume() < TOL:
-                free.append(f"cage {i} {n}")
-    tilt_free = []
-    for i, (x, z) in enumerate(cage_origins(), 1):
-        # the front lifting, the cage turning about its back-bottom edge: the runners hold the back, the hooks the front
-        cw = cages_w[i].translate([0, 0, -z]).rotate([2, 0, 0]).translate([0, 0, z])
-        if (cw ^ st).volume() < TOL:
-            tilt_free.append(f"cage {i}")
-    by_hooks = all((cw.translate([0, 0.5, 0]) ^ st0).volume() < TOL for cw in cages_w.values())
-    report(not free and not tilt_free and by_hooks,
-           f"each cage is held on its own: ledges under it, runners over its back, the back stop behind and the hooks "
-           f"{HOOK_PLAY} mm in front of it; moved 0.5 mm any way (or its front lifted 2°) it hits the stand, and what "
-           f"stops it going forward is only the hooks" + ("" if not (free or tilt_free) else ": FREE: " + ", ".join(free + tilt_free)))
-    L = TONGUE_Z[1] - TONGUE_Z[0]
-    w = FIN_Y1 - TONGUE_Y0
-    k = 3 * PETG_E * (w * TONGUE_T ** 3 / 12) / L ** 3          # N/mm at the tongue's tip (hooks are near the tip)
-    defl = HOOK - HOLD_CLR                                       # how far a tongue moves aside as the cage passes
-    side = k * defl
-    strain = 3 * TONGUE_T * defl / (2 * L ** 2)
-    f_in = 2 * side * math.tan(math.radians(RAMP_ANGLE))
-    f_out = 2 * side * math.tan(math.radians(LOCK_ANGLE))
-    report(strain < 0.015, f"click: each tongue ({TONGUE_T} x {w:.1f} mm, {L:.0f} mm long) springs {defl:.1f} mm aside as "
-           f"the cage passes (bending strain {100 * strain:.1f} %, PETG takes ~4 %); estimated push to click in "
-           f"~{f_in:.0f} N, pull to take out ~{f_out:.0f} N (~{f_out / 9.8:.1f} kg) without friction; "
-           f"or press the 2 tongues outward and it slides out freely")
+    # 7. held: in place a cage sits on its ledges in its channel; it can't move forward, back, left, right or down,
+    #    or tip (it only lifts straight up, which is how it comes out)
+    cages_w = {i: c.translate([x, y, z]) for i, (x, y, z) in enumerate(cage_origins(), 1)}
+    moves = {"forward": [0, 0.5, 0], "back": [0, -0.5, 0], "down": [0, 0, -0.5], "left": [-0.5, 0, 0], "right": [0.5, 0, 0]}
+    free, tips = [], []
+    for i, (x, y, z) in enumerate(cage_origins(), 1):
+        cw = cages_w[i]
+        free += [f"cage {i} {n}" for n, mv in moves.items() if (cw.translate(mv) ^ st0).volume() < TOL]
+        for n, piv, ang in (("forward", [0, y + CAGE_D, z], -2), ("backward", [0, y, z], 2)):
+            t = cw.translate([0, -piv[1], -piv[2]]).rotate([ang, 0, 0]).translate([0, piv[1], piv[2]])
+            if (t ^ st0).volume() < TOL:
+                tips.append(f"cage {i} tips {n}")
+    up_ok = all((cw.translate([0, 0, 1]) ^ st0).volume() < TOL for cw in cages_w.values())
+    report(not free and not tips and up_ok,
+           f"each cage is held in its own channel: moved 0.5 mm forward, back, left, right or down, or tipped 2° forward "
+           f"or back, it hits the stand; it only lifts straight up" + ("" if not (free or tips) else ": FREE: " + ", ".join(free + tips)))
+    # the grip ribs: only they touch, each GRIP_PRESS deep, so the cage sits tight front-to-back
+    v_walls = sum((cw ^ st0).volume() for cw in cages_w.values())
+    depths = []
+    for cw in cages_w.values():
+        for piece in (grip_ribs() ^ cw).decompose():
+            bb = piece.bounding_box()
+            depths.append(bb[4] - bb[1])
+    n_ribs = len(grip_ribs().decompose())
+    report(v_walls < TOL and len(depths) == n_ribs and all(abs(dp - GRIP_PRESS) < 0.02 for dp in depths),
+           f"the cages sit tight: {n_ribs} vertical ribs on the flanges ({n_ribs // 4} per cage, tapered at the top) press "
+           f"{GRIP_PRESS} mm into the cages front-to-back; nothing else touches ({HOLD_CLR} mm at the sides)")
 
-    # 8. nothing of the stand is in front of the bees: the camera sees all 4 windows whole
-    view = union([box(x - IN_W / 2, x + IN_W / 2, Y_LIP, FRONT_FOOT + 50, z + Z_FLOOR, z + Z_ROOF) for x, z in cage_origins()])
+    # 8. nothing in front of the bees: the camera sees all 4 windows whole, the top row over the bottom row's queen cells
+    view = union([box(x - IN_W / 2, x + IN_W / 2, y + Y_LIP, FRONT_FOOT + 50, z + Z_FLOOR, z + Z_ROOF) for x, y, z in cage_origins()])
     v8 = (view ^ st).volume()
-    report(v8 < TOL, "nothing of the stand is in front of the 4 windows (camera view)")
+    clear = Z_HIGH + Z_FLOOR - (Z_LOW + CAGE_H + QC_ABOVE)
+    report(v8 < TOL and clear > 0, f"nothing of the stand is in front of the 4 windows; the top windows start {clear:.0f} mm "
+           f"above the bottom cages' queen-cell holders. The top row is {-Y_HIGH:.0f} mm further from the camera (focus depth "
+           f"at f/5.6 is about ±50 mm; each cage gets its own mm scale)")
 
-    # 9. air: the side vents of each cage face open air (the fins have windows there)
+    # 9. air: the side vents of each cage face open air (the posts have windows there)
     vents = []
-    for x, z in cage_origins():
+    for x, y, z in cage_origins():
         zz = z + Z_FLOOR + 3
         while zz + VENT_W <= z + Z_ROOF - 3:
             for sx in (-1, 1):
                 x0 = x + sx * CAGE_W / 2
-                vents.append(box(*sorted((x0, x0 + sx * 2.0)), Y_BEE0 + 2, Y_GLASS - 2, zz, zz + VENT_W))
+                vents.append(box(*sorted((x0, x0 + sx * 2.0)), y + Y_BEE0 + 2, y + Y_GLASS - 2, zz, zz + VENT_W))
             zz += VENT_PITCH
     vent_all = union(vents)
     covered = (vent_all ^ st).volume() / vent_all.volume()
     report(covered < 0.15, f"air: {100 * (1 - covered):.0f} % of the side vents face open air (within 2 mm of the cage "
            f"wall nothing of the stand is in front of them)")
 
-    # 10. the glass of a top cage slides straight up and out with the cage in the stand; a bottom cage slides out first
-    up = []
-    for i, (x, z) in enumerate(cage_origins(), 1):
-        sw = union([g.translate([x, 0, z + dz]) for dz in np.arange(0, GLASS_L + 2, 2.0)])
-        up.append((sw ^ st).volume() < TOL)
-    report(up[2] and up[3], "top cages: the glass slides straight up and out with the cage in the stand (nothing of the "
-           "stand over the glass slot); bottom cages: slide the cage out first")
+    # 10. glass and queen cells come out with the cage in the stand, on all 4 cages (nothing above any cage)
+    every = union([c.translate(list(o)) for o in cage_origins()])
+    glass_ok, qc_ok = [], []
+    for i, (x, y, z) in enumerate(cage_origins(), 1):
+        sw = union([g.translate([x, y, z + dz]) for dz in np.arange(0, GLASS_L + 4, 2.0)])
+        glass_ok.append((sw ^ (st + every)).volume() < TOL)
+        hs = union([holders.translate([x, y, z + dz]) for dz in np.arange(0, QC_CELL_LEN + QC_ABOVE + 4, 2.0)])
+        qc_ok.append((hs ^ (st + every - c.translate([x, y, z]))).volume() < TOL)
+    report(all(glass_ok) and all(qc_ok), "on all 4 cages, with the cages in the stand: the queen-cell holders lift straight "
+           "out (with their 30 mm cells) and the glass slides straight up and out: nothing is above any cage"
+           + ("" if all(glass_ok) and all(qc_ok) else f": glass {glass_ok}, holders {qc_ok}"))
 
-    # 11. the queen cells: the top cages' holders have free air above; between the rows the bottom cages' holders
-    #     have room under the top cages
-    gap = ROW_GAP - QC_ABOVE
-    report(gap >= 10, f"{ROW_GAP:.0f} mm between the rows: the bottom cages' holders (sticking out {QC_ABOVE:.0f} mm) "
-           f"have {gap:.0f} mm free above them, to grip a holder or a cap")
+    # 11. feeders are pushed in and out from behind with every cage in place (tested above: the holes are open from
+    #     behind the stand). The plugs' flanges stay clear of the stand too.
+    plugs = union([feed_plug().translate([x + fx, y, z]) for x, y, z in cage_origins() for fx in FEED_X])
+    report((plugs ^ st).volume() < TOL, "feeder plugs fit in all 12 holes with the cages in the stand")
 
     # 12. stability: weight of the stand + 4 cages (with glass) against the base's edges
-    load = union([st] + [c.translate([x, 0, z]) + g.translate([x, 0, z]) for x, z in cage_origins()])
+    load = union([st] + [c.translate([x, y, z]) + g.translate([x, y, z]) for x, y, z in cage_origins()])
     cg = to_trimesh(load).center_mass
     back = math.degrees(math.atan2(cg[1] - BACK_FOOT, cg[2]))
     front = math.degrees(math.atan2(FRONT_FOOT - cg[1], cg[2]))
@@ -865,7 +902,7 @@ def check() -> bool:
     return ok
 
 
-COLOURS = {"stand": (120, 120, 120), "feeder": (200, 120, 60), "cage": (245, 245, 245), "glass": (150, 210, 255),
+COLOURS = {"stand": (120, 120, 120), "feeder": (200, 120, 60), "plug": (90, 140, 230), "cage": (245, 245, 245), "glass": (150, 210, 255),
            "foundation": (225, 190, 100), "cap": (90, 140, 230)}
 
 
@@ -918,7 +955,7 @@ def render(parts):
     # 1. front view, looking from the camera: cut every 0.5 mm from back to front and paint over
     #    (the front-most part wins), glass drawn last, see-through
     ax = axes[0]
-    for y in np.r_[np.arange(FIN_Y0, FIN_Y1 + 1, 0.5), np.arange(FIN_Y1 + 1, FRONT_FOOT, 2.0)]:
+    for y in np.r_[np.arange(Y_POST0, Y_POST1 + 1, 0.5), np.arange(Y_POST1 + 1, FRONT_FOOT, 2.0)]:
         for n, m in parts.items():
             if n.startswith("glass"):
                 continue
@@ -944,7 +981,7 @@ def render(parts):
 
     # 3. horizontal section through the feeder holes of the bottom row
     ax = axes[2]
-    z_cut = cage_origins()[0][1] + Z_FLOOR + FEED_Z
+    z_cut = cage_origins()[0][2] + Z_FLOOR + FEED_Z
     for n, m in parts.items():
         draw(ax, m.slice(z_cut).to_polygons(), col(n), 0.9)
     ax.set_title(f"Horizontal section at z = {z_cut:.0f} mm (bottom row, through the 6 feeder holes)\n"
@@ -1000,9 +1037,9 @@ def summary():
           f"bees {BEE_D:.1f} mm deep (cell tops -> glass), {Y_GLASS - Y_FOUND:.1f} mm back wall -> glass")
     print(f"glass to order    {GLASS_W:.1f} x {GLASS_L:.1f} x {GLASS_T:.1f} mm  (x 4, + spares)")
     print(f"foundation        {IN_W - 2 * FOUND_CLR:.1f} x {IN_H - 2 * FOUND_CLR:.1f} x {FOUND_T:.1f} mm + ribs pressing {RIB_PRESS} mm")
-    print(f"stand             {STAND_W:.1f} x {FRONT_FOOT - BACK_FOOT:.1f} x {FIN_TOP:.1f} mm (w x depth x h); cages at "
-          f"x = ±{CX:.1f}, bottoms at z = {Z_LOW:.0f} and {Z_HIGH:.0f}")
-    print(f"glass front face  {M5_Y[1] - GLASS_FRONT_Y:.1f} mm behind the stand's front M5 hole along the camera axis "
+    print(f"stand             {STAND_W:.1f} x {FRONT_FOOT - BACK_FOOT:.1f} x {STAND_TOP:.1f} mm (w x depth x h); cages at "
+          f"x = ±{CX:.1f}; bottom row z = {Z_LOW:.0f}, top row z = {Z_HIGH:.0f} and {-Y_HIGH:.0f} mm further back")
+    print(f"glass front face  bottom row {M5_Y[1] - GLASS_FRONT_Y:.1f} mm, top row {M5_Y[1] - GLASS_FRONT_Y - Y_HIGH:.1f} mm behind the stand's front M5 hole "
           f"(measure the camera distance from that hole)")
     print()
 

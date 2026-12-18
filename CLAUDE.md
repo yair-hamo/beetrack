@@ -255,9 +255,10 @@ occasionally hits a render timeout when the machine is busy; re-run before assum
   Cage redesign (same day): white cages 110 × 100 × 27 mm (bees 100 × 90 mm, as shallow as the queen-cell holes allow with a whole foundation: 15 mm from the cell tops, glass slides in from the top, flush, held down by the queen-cell holders/caps, 3 mm route), 3 × Ø 10.5 feeder holes low in
   the back, 3 × Ø 13 queen-cell holes in the top (holder disc ≈ 22 mm sticks out 8 mm, so cages are separate
   pockets with head room), printed comb foundation with matching holes, caps for unused queen holes, a 2 × 2
-  rack and a stand (table or 2020 rail). Replaced (2026-12-17) by one **stand of fins**: each cage slides in from the
-  front on ledges and clicks in (springy tongues with hooks over its front edge); top, back and front stay open, so
-  feeders stay in when a cage comes out and the top cages' glass lifts out in place. Cage + foundation STLs are
+  rack and a stand (table or 2020 rail). Replaced (2026-12-18) by one stand: the **top row set 32 mm behind** the bottom
+  row so nothing is above any cage; each cage drops into its own channel (posts, back + front flanges, ledges, grip
+  ribs) and lifts out 46 mm then forward, feeders and holders still in; holders and glass lift out in place on all 4.
+  Feeder plugs (`feed_plug.stl`) close unused feeder holes. Cage + foundation STLs are
   locked (`ALREADY_PRINTED`). Camera/light/box parts were removed for now. Parts and the fit check
   come from `hardware/cages/cages.py` (manifold3d + trimesh + scipy + matplotlib, not project dependencies);
   `check` must end with ALL CHECKS PASSED. **Next software work** (after the camera stage): GenICam recorder
