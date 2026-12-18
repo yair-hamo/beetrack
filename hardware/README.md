@@ -204,3 +204,12 @@ The plan stays as before: one colour industrial camera (Hikrobot MV-CS050-10UC, 
 constant LED light (CRI ≥ 90) with cross-polarisation against glass reflections, and software that crops the
 4 cages live into 4 videos and analyses them while the run goes on. The camera will mount on the same 2020
 profile as the stand. The camera and light parts will be designed when that stage starts.
+
+A first sketch of the whole system, drawn from the ordered parts ([`images/cad/system.png`](images/cad/system.png),
+[`system_side.png`](images/cad/system_side.png)): camera and lens on a short 2020 post, looking through the Ø 60 mm
+hole of the 300 × 300 mm opal panel (COB strip in a shallow box behind it, polariser sheet on its face, polariser
+disc on the lens). Two things it shows: with the lens at the height of the windows' middle the panel reaches
+34 mm below the stand's base, so **the rail needs feet (about 40 mm)** and **the panel needs a 23 mm notch** at
+the bottom for the rail to pass through (cut it with the hole).
+
+![The whole system: stand and cages, light panel, camera on the rail](images/cad/system.png)
