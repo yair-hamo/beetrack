@@ -14,6 +14,8 @@ stand, two rows so a single camera can film all four at once. This folder covers
 | ![The stand with 4 cages](images/rig_assembled.jpg) | ![One cage lifted out and taken apart](images/rig_exploded.jpg) |
 | **One cage, taken apart** | **The stand alone** |
 | ![Glass, foundation, cage, queen-cell holder and caps, feeders](images/cage_exploded.jpg) | ![The empty stand](images/stand.jpg) |
+| **With camera and light (later stage)** | **From the side** |
+| ![Camera behind the light panel, looking at the 4 cages](images/system.jpg) | ![The lit panel, the rail and the stand](images/system_side.jpg) |
 
 These photo-like pictures are illustrations: an image model drew them from the exact CAD renders in
 [`images/cad/`](images/cad/) (made by [`cages/render.py`](cages/render.py)). For real sizes and shapes trust the
@@ -212,4 +214,4 @@ disc on the lens). Two things it shows: with the lens at the height of the windo
 34 mm below the stand's base, so **the rail needs feet (about 40 mm)** and **the panel needs a 23 mm notch** at
 the bottom for the rail to pass through (cut it with the hole).
 
-![The whole system: stand and cages, light panel, camera on the rail](images/cad/system.png)
+![The whole system: stand and cages, light panel, camera on the rail](images/system.jpg)
