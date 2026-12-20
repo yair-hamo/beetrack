@@ -46,7 +46,7 @@ hardware/
 |---|---|
 | Outside | **110 × 100 × 27 mm** (width × height × depth) |
 | Room for the bees | 100 × 90 mm, **15 mm deep** from the cell tops to the glass (18 mm from the back wall) |
-| Glass to order | **104 × 97 × 2 mm**, 4 + spares (not printed). Width 103.5–104.5; height 96–97 (not taller: its top must be flush with the cage); 2 mm thick (1.8–2.2 fits the 3 mm route) |
+| Glass to order | **103 × 96 × 2 mm**, 4 + spares (not printed). 1 mm play at each side and 1.5 mm below the cage top, so ±0.5 mm cutting error and slightly narrow printed grooves still fit; 1.8–2.2 mm thick fits the 3 mm route |
 | Glass route | **3 mm** wide, like the cages already in use: 2 mm glass + 1 mm play |
 
 - **White PETG body**, printed back-wall-down, no supports.

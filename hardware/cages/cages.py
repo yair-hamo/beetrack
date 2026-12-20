@@ -13,7 +13,7 @@ What one cage needs (print / buy):
     foundation.stl    1   white/natural the comb foundation sheet that lies against the inside of the back wall
     qc_cap.stl        3   white PETG   caps that close the queen-cell holes that are not used
     feed_plug.stl     3   white PETG   plugs that close the feeder holes that are not used (from behind)
-    glass             1   2 mm glass, 104 x 97 mm (see GLASS_W / GLASS_L below), slides in from the top
+    glass             1   2 mm glass, 103 x 96 mm (see GLASS_W / GLASS_L below), slides in from the top
 And for the 4 cages: stand.stl (1). Optional: 2 x M5 screws + T-nuts to bolt it onto a 2020 profile.
 
 World coordinates (used for the assembly): x = left -> right, y = back -> front (towards the camera),
@@ -167,11 +167,13 @@ CAGE_W = IN_W + 2 * WALL
 Z_FLOOR = WALL
 Z_ROOF = WALL + IN_H
 CAGE_H = Z_ROOF + TOP_T
-GLASS_X0 = -IN_W / 2 - GROOVE + 0.5                                 # 0.5 mm play at each side
-GLASS_X1 = IN_W / 2 + GROOVE - 0.5
-GLASS_W = GLASS_X1 - GLASS_X0                                       # glass to order (width)
-GLASS_Z0 = Z_FLOOR - GROOVE + 0.5                                   # 0.5 mm above the bottom of the groove
-GLASS_L = CAGE_H - GLASS_Z0                                         # glass to order (height): top flush with the cage
+GLASS_SIDE_PLAY = 1.0   # play at each side of the glass (printed grooves come out a little narrow; cut glass is +-0.5)
+GLASS_TOP_GAP = 1.5     # glass top this far below the cage top when it stands on the groove bottom
+GLASS_X0 = -IN_W / 2 - GROOVE + GLASS_SIDE_PLAY
+GLASS_X1 = IN_W / 2 + GROOVE - GLASS_SIDE_PLAY
+GLASS_W = GLASS_X1 - GLASS_X0                                       # glass to order (width): 103 mm
+GLASS_Z0 = Z_FLOOR - GROOVE                                         # standing on the bottom of the groove
+GLASS_L = CAGE_H - GLASS_Z0 - GLASS_TOP_GAP                         # glass to order (height): 96 mm
 
 CX = MID_T / 2 + HOLD_CLR + CAGE_W / 2                      # cage centres at x = -CX, +CX
 Y_HIGH = -(CAGE_D + ROW_SETBACK_GAP)                                     # top cages: back face (bottom cages: 0)
@@ -704,13 +706,15 @@ def check() -> bool:
     v3 = (sweep ^ c).volume()
     report(v3 < TOL, "glass slides straight up and out of the top (once the queen-cell holders / caps are out)")
     caps = union([qc_cap().translate([qx, QC_YW, 0]) for qx in QC_X])
-    lift = g.translate([0, 0, 0.5])
+    lift = g.translate([0, 0, GLASS_TOP_GAP + 0.5])      # it can rise only GLASS_TOP_GAP, still deep in its grooves
     held_h = (lift ^ holders).volume() > TOL
     held_c = (lift ^ caps).volume() > TOL
-    report(held_h and held_c, "with holders or caps in place the glass is held down: their discs rest across the slot")
-    v4 = (g ^ (c + holders)).volume() + (g ^ caps).volume()
-    report(v4 < TOL, f"glass {GLASS_W:.1f} x {GLASS_L:.1f} x {GLASS_T:.1f} mm sits in the grooves, top flush with the cage "
-           f"(0.5 mm play at each side and the bottom, {GLASS_CLR:.1f} mm in thickness)")
+    report(held_h and held_c and GLASS_TOP_GAP < GROOVE - 0.5,
+           f"with holders or caps in place the glass is held in: it can rise only {GLASS_TOP_GAP:.1f} mm before their discs "
+           f"stop it, still {GROOVE - GLASS_TOP_GAP:.1f} mm deep in the bottom groove")
+    v4 = (g.translate([0, 0, 0.05]) ^ (c + holders)).volume() + (g ^ caps).volume()
+    report(v4 < TOL, f"glass {GLASS_W:.1f} x {GLASS_L:.1f} x {GLASS_T:.1f} mm sits in the grooves "
+           f"({GLASS_SIDE_PLAY:.1f} mm play at each side, top {GLASS_TOP_GAP:.1f} mm below the cage top, {GLASS_CLR:.1f} mm in thickness)")
 
     # 5. the foundation is a press fit: ribs press into the walls, nothing else touches; it goes in and out
     #    through the front window (glass removed)
