@@ -55,8 +55,9 @@ LIP = 2.0               # wall in front of the glass on the left, right and bott
 FOUND_BASE = 1.0        # the flat sheet
 CELL_H = 2.0            # how far the cell walls stand up from the sheet
 FOUND_T = FOUND_BASE + CELL_H
-CELL = 5.4              # worker cell size, centre to centre (flat to flat)
-CELL_WALL = 0.8         # cell wall thickness (2 lines of a 0.4 mm nozzle)
+CELL_IN = 5.0           # inside of a worker cell, flat to flat, wall not included (measured on real foundation)
+CELL_WALL = 0.5         # cell wall thickness (one 0.5 mm line of a 0.4 mm nozzle)
+CELL = CELL_IN + CELL_WALL   # centre to centre: 5.5 mm, close to real worker comb (5.3-5.5)
 FIT = 0.3               # clearance around parts that go into each other
 # the first layer always squashes out a little ("elephant foot"). A small 45-degree bevel on bed-face edges and
 # hole mouths would help, but the cages, foundations, caps are ALREADY PRINTED without it: keep 0 so the
@@ -564,7 +565,7 @@ def flat_front_up(m: Manifold) -> Manifold:
 # fingerprint (SHA-256) of the file that was printed and fails if it differs.
 ALREADY_PRINTED = {
     "cage": "3bf847dfec9a7a50c2cfd2b7a5c813ecd3541c8cc1cadd8961fff981cb4ed479",
-    "foundation": "4bfbb8d897c85552aae4b3d16b2e441c379d4f3e396ce2f61fca86b968a01c40",
+    # foundation: reprinted with 5.0 mm cells (2026-12-20); the first print (4.6 mm cells) was 4bfbb8d8...1c40
 }
 
 PARTS = {
