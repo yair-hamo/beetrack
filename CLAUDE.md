@@ -259,8 +259,8 @@ occasionally hits a render timeout when the machine is busy; re-run before assum
   rack and a stand (table or 2020 rail). Replaced (2026-12-18) by one stand: the **top row set 32 mm behind** the bottom
   row so nothing is above any cage; each cage drops into its own channel (posts, back + front flanges, ledges, grip
   ribs) and lifts out 46 mm then forward, feeders and holders still in; holders and glass lift out in place on all 4.
-  Feeder plugs (`feed_plug.stl`) close unused feeder holes. Cage + foundation STLs are
-  locked (`ALREADY_PRINTED`). Camera/light/box parts were removed for now. Parts and the fit check
+  Feeder plugs (`feed_plug.stl`) close unused feeder holes. The cage STL is locked (`ALREADY_PRINTED`); the
+  foundation was unlocked on 2026-12-20 for 5.0 mm inner cells (measured on real foundation) and is being reprinted. Camera/light/box parts were removed for now. Parts and the fit check
   come from `hardware/cages/cages.py` (manifold3d + trimesh + scipy + matplotlib, not project dependencies);
   `check` must end with ALL CHECKS PASSED. The user's own working files (Bambu .3mf projects, PDFs, order lists)
   live in `hardware/local/` (git-ignored): never commit them. **Next software work** (after the camera stage): GenICam recorder

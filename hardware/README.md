@@ -46,7 +46,7 @@ hardware/
 |---|---|
 | Outside | **110 × 100 × 27 mm** (width × height × depth) |
 | Room for the bees | 100 × 90 mm, **15 mm deep** from the cell tops to the glass (18 mm from the back wall) |
-| Glass to order | **104 × 97 × 2 mm**, 4 + spares (not printed) |
+| Glass to order | **103 × 96 × 2 mm**, 4 + spares (not printed). 1 mm play at each side and 1.5 mm below the cage top, so ±0.5 mm cutting error and slightly narrow printed grooves still fit; 1.8–2.2 mm thick fits the 3 mm route |
 | Glass route | **3 mm** wide, like the cages already in use: 2 mm glass + 1 mm play |
 
 - **White PETG body**, printed back-wall-down, no supports.
@@ -62,8 +62,9 @@ hardware/
   reach over the glass slot and rest across the glass edge. So: **glass in first, then the holders/caps; to
   open, take the holders/caps out first, then slide the glass up.** The check tests both.
 - **Comb foundation** (`foundation.stl`, printed separately): a 99.7 × 89.7 mm sheet, 1 mm thick, with
-  worker-sized hexagonal cells (5.4 mm) whose walls stand **2 mm** above it (0.8 mm thick), 3 mm in total.
-  Change `CELL_H` / `CELL_WALL` for deeper or bolder cells. It lies against the inside of the back wall and
+  worker-sized hexagonal cells, **5.0 mm inside** (flat to flat, as measured on real foundation; 5.5 mm centre to
+  centre), whose walls stand **2 mm** above it (0.5 mm thick), 3 mm in total. Change `CELL_IN`, `CELL_H` or
+  `CELL_WALL` for other cells. (The first print had 4.6 mm cells; reprint only the foundation, the cage is unchanged.) It lies against the inside of the back wall and
   goes in and out through the front when the glass is off. Its 3 holes line up with the feeder holes, so
   feeder tubes go through it. The sheet is whole: the queen cells hang just in front of it.
   - **It is a press fit, so it can't fall forward.** The sheet has only 0.15 mm of gap to the walls, and
