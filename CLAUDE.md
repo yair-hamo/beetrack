@@ -20,8 +20,8 @@ beetrack/                     ← repository root (github.com/yair-hamo/beetrack
 ├── config/default.yaml       all analysis parameters (regenerate: beetrack config-dump -o config/default.yaml)
 ├── hardware/                 bee cages + stand: README, SHOPPING_LIST, cages/cages.py → cages/stl/ + cages/check/ (fit check),
 │                             cages/render.py → images/cad/ (exact renders); images/*.jpg = AI illustrations; local/ git-ignored;
-│                             cages/viewer.py → viewer.html (offline 3D page; re-run after any cages.py change)
-├── docs/                     HARDWARE (older webcam plan) · ARCHITECTURE · PIPELINE ·
+│                             cages/viewer.py → docs/index.html (the GitHub Pages site; re-run after any cages.py change)
+├── docs/                     index.html = generated website, don't edit by hand (Pages serves main:/docs) · HARDWARE (older webcam plan) · ARCHITECTURE · PIPELINE ·
 │   │                         DATA_FORMATS · API · VALIDATION · SLEAP
 │   └── assets/               README GIFs (annotated, paths, heatmap) + concept drawing
 ├── src/beetrack/             the package (see §4)

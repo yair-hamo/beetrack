@@ -3,58 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bee cage rig in 3D</title>
+<title>beetrack recording rig in 3D</title>
+<meta name="description" content="Explore the honeybee recording rig in 3D: four cages, one camera, and every marked bee in view.">
+<meta property="og:title" content="beetrack recording rig in 3D">
+<meta property="og:description" content="Four cages, one camera, and every marked bee in view. Turn it, take it apart, see what the camera sees.">
+<meta property="og:image" content="https://yair-hamo.github.io/beetrack/assets/rig-3d.jpg">
 <style>
-:root{--ink:#20262e;--soft:#5b6570;--line:#d5dade;--panel:#fafbfb;--blue:#1f5fbf;--ok:#1d7a46;--warn:#9a5b00;--bad:#b3261e;color-scheme:light}
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,/*FONT*/) format("woff2")}
+:root{--ink:#12272a;--soft:#2f474a;--card:#f5f7f3;--line:#cfd9d4;--honey:#e9a227;--blue:#1c5bbd;--ok:#17693c;--warn:#8a5000;--bad:#a92a1f;--left:min(420px,36vw);color-scheme:light}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{display:grid;grid-template-columns:340px minmax(0,1fr);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e6eaec}
-aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px 18px 28px}
-h1{font-size:17px;margin:0 0 12px}
-section{border-top:1px solid var(--line);padding:14px 0 12px}
-h2{font-size:14px;margin:0 0 8px}
-p{margin:6px 0;color:var(--soft)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
-.row{display:flex;gap:6px;flex-wrap:wrap}
-button{font:inherit;color:var(--ink);background:#fff;border:1px solid #bcc4ca;border-radius:6px;padding:6px 10px;cursor:pointer}
-button:hover{border-color:var(--blue)}
-button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-label.s{display:block;margin:10px 0 2px}
-label.s span{float:right;color:var(--soft);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--blue);margin:2px 0}
-select{font:inherit;width:100%;padding:5px;border:1px solid #bcc4ca;border-radius:6px;background:#fff;color:var(--ink)}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
-.checks label{display:flex;gap:6px;align-items:center}
-.nums{display:grid;grid-template-columns:1fr 78px 78px;gap:6px 8px;align-items:center}
-.nums b{font-weight:600;font-size:12.5px;color:var(--soft);text-align:right}
-.nums input{font:inherit;width:100%;padding:5px 6px;border:1px solid #bcc4ca;border-radius:6px;text-align:right;color:var(--ink);background:#fff}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:400 17px/1.5 "Familjen Grotesk",system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 95% at 64% 38%,#d3e0da 0,#b3c8c1 46%,#86a29b 100%)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0}
+canvas{display:block;position:absolute;inset:0;touch-action:none;cursor:grab;transition:opacity .22s}
+canvas:active{cursor:grabbing}
+canvas.swap{opacity:0}
+.measuring canvas{cursor:crosshair}
+header{position:fixed;z-index:4;top:24px;left:36px;right:28px;display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{font-weight:700;font-size:21px;letter-spacing:-.01em;color:inherit;text-decoration:none}
+nav{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px}
+nav button{border:0;background:none;border-radius:9px;padding:7px 15px;font-weight:600;font-size:16px;white-space:nowrap}
+nav button:hover{background:#e3eae5}
+nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+/* tour */
+#tour{position:fixed;z-index:3;left:36px;bottom:36px;width:calc(var(--left) - 20px);max-height:calc(100% - 110px);display:flex;flex-direction:column;justify-content:flex-end}
+#tour h1{font-weight:700;font-size:clamp(34px,4.1vw,62px);line-height:1;letter-spacing:-.03em;margin:0 0 18px;text-wrap:balance}
+#tour p{margin:0 0 12px;color:var(--soft);font-size:18px;text-wrap:pretty;max-width:38ch}
+#say.out{opacity:0;transform:translateY(8px)}
+#say{transition:opacity .25s,transform .35s}
+.go{display:flex;gap:10px;margin:14px 0 26px}
+.go button{border:2px solid var(--ink);background:none;border-radius:12px;padding:10px 20px;font-weight:600}
+.go button:hover{background:rgba(255,255,255,.35)}
+.go .next{background:var(--ink);color:#fff}
+.go .next:hover{background:#25474b}
+.go button:disabled{opacity:.35;cursor:default}
+#stops{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+#stops button{border:0;background:none;padding:3px 0;text-align:left;color:var(--soft);font-size:16px;display:flex;align-items:center;gap:10px}
+#stops button::before{content:"";width:9px;height:10px;background:currentColor;opacity:.4;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);transition:transform .25s}
+#stops button:hover{color:var(--ink)}
+#stops button[aria-current=true]{font-weight:700;color:var(--ink)}
+#stops button[aria-current=true]::before{background:var(--honey);opacity:1;transform:scale(1.7)}
+/* tools */
+#tools{position:fixed;z-index:3;left:28px;top:86px;bottom:28px;width:calc(var(--left) - 40px);background:var(--card);border-radius:18px;overflow-y:auto;padding:4px 22px 20px;font-size:16px;scrollbar-width:thin}
+#tools section{padding:18px 0 16px;border-top:1px solid var(--line)}
+#tools section:first-child,#tools section.first{border-top:0}
+#tools h2{font-size:19px;letter-spacing:-.01em;margin:0 0 10px;line-height:1.2}
+#tools p{margin:8px 0;color:var(--soft)}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+.row button,#tools .b{border:1.5px solid #a9b9b3;background:#fff;border-radius:10px;padding:6px 13px;font-weight:500}
+.row button:hover,#tools .b:hover{border-color:var(--ink)}
+.row button[aria-pressed=true],#tools .b[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+label.s{display:flex;justify-content:space-between;margin:12px 0 2px}
+label.s span{color:var(--soft);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--honey) var(--f,0%),#cfd9d4 var(--f,0%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--honey) var(--f,0%),#cfd9d4 var(--f,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--ink);border:4px solid var(--card)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--card)}
+select,.nums input{width:100%;padding:7px 9px;border:1.5px solid #a9b9b3;border-radius:10px;background:#fff}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+.checks label{display:flex;gap:8px;align-items:center}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink);margin:0;flex:none}
+.nums{display:grid;grid-template-columns:1fr 84px 84px;gap:7px 9px;align-items:center}
+.nums b{font-weight:600;font-size:14.5px;color:var(--soft);text-align:right;line-height:1.15}
+.nums input{text-align:right;font-variant-numeric:tabular-nums}
+#verdict{font-weight:700;font-size:20px;line-height:1.2;margin:18px 0 10px}
+#draw{width:100%;height:auto;display:block}
 ul.v{list-style:none;margin:10px 0 0;padding:0}
-ul.v li{padding:7px 0;border-top:1px solid var(--line)}
+ul.v li{padding:9px 0;border-top:1px solid var(--line);line-height:1.35;color:var(--soft)}
 ul.v b{display:block}
 .ok b{color:var(--ok)}.warn b{color:var(--warn)}.bad b{color:var(--bad)}
-#verdict{font-weight:600;font-size:15px;margin:12px 0 4px}
-#draw{width:100%;height:auto;display:block;margin-top:6px}
-main{position:relative;min-width:0;min-height:0;overflow:hidden}
-canvas{display:block;position:absolute;inset:0;touch-action:none}
-#tip,#dist{position:absolute;pointer-events:none;background:#20262e;color:#fff;border-radius:5px;padding:4px 8px;font-size:13px;white-space:nowrap;display:none}
-#dist{background:var(--blue);transform:translate(-50%,-140%)}
-#views{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;left:12px}
-#frame{position:absolute;border:2px solid #fff;box-shadow:0 0 0 4000px rgba(25,30,36,.6);display:none;pointer-events:none}
-#hint{position:absolute;left:12px;bottom:10px;color:#48525c;font-size:13px;pointer-events:none;max-width:70%}
-[hidden]{display:none!important}
-@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:52vh minmax(0,1fr)}main{order:-1}aside{border-right:0;border-top:1px solid var(--line)}}
+/* overlay */
+#views{position:fixed;z-index:3;right:28px;bottom:28px;display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px}
+#views button{border:0;background:none;border-radius:9px;padding:7px 13px;font-weight:500;font-size:16px}
+#views button:hover{background:#e3eae5}
+#views button[aria-pressed=true]{background:var(--ink);color:#fff}
+#bees{position:fixed;z-index:3;right:28px;bottom:28px;display:flex;align-items:center;gap:4px;color:var(--soft);font-size:16px;background:var(--card);border-radius:12px;padding:4px}
+#bees span{padding-left:12px}
+#bees button{border:0;background:none;border-radius:10px;padding:6px 14px;font-weight:600;color:var(--ink)}
+#bees button:hover{background:#e3eae5}
+.tools #bees{bottom:84px}
+#frame{position:absolute;border:3px solid var(--ink);border-radius:4px;box-shadow:0 0 0 4000px rgba(198,214,208,.8);opacity:0;pointer-events:none;transition:opacity .35s}
+#frame.on{opacity:1}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#pins svg{position:absolute;inset:0;width:100%;height:100%}
+#pins div{position:absolute;left:0;top:0;font-weight:600;font-size:17px;line-height:1.15;white-space:nowrap}
+#pins small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+#pins{opacity:0;transition:opacity .3s}#pins.on{opacity:1}
+#tip,#dist{position:absolute;z-index:3;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:4px 11px;font-size:16px;white-space:nowrap;display:none}
+#dist{background:var(--blue);font-weight:600}
+#fail{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:20px}
+@media(max-width:1180px){#tour h1{font-size:40px}#tour p{font-size:17px}}
+@media(max-width:820px){
+ html,body{overflow:hidden}
+ header{top:12px;left:16px;right:12px}.brand{font-size:18px}nav button{padding:6px 10px;font-size:15px}
+ #stage{bottom:46%}
+ #tour,#tools{left:0;right:0;bottom:0;top:54%;width:auto;max-height:none;border-radius:0;background:var(--card);overflow-y:auto;display:block;padding:18px 18px 24px}
+ #tour h1{font-size:32px;margin-bottom:10px}#tour .go{margin:12px 0 18px}#tour p{max-width:none}
+ #views,#bees,.tools #bees{right:12px;bottom:calc(46% + 10px)}.tools #bees{display:none}#views button{padding:5px 9px;font-size:15px;white-space:nowrap}#views [data-v=side]{display:none}
+ #bees span{display:none}#pins small{display:none}#pins div{font-size:14px}
+}
+@media(max-height:760px) and (min-width:821px){#tour h1{font-size:38px;margin-bottom:12px}#tour p{font-size:16.5px;margin-bottom:8px}.go{margin:8px 0 14px}#stops button{font-size:15px;padding:1px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<aside>
-  <h1>Bee cage rig</h1>
-  <div class="seg" id="modes">
-    <button data-m="rig">Stand + cages</button><button data-m="cage">One cage</button>
-    <button data-m="glass">Glass size</button><button data-m="system">With camera</button>
-  </div>
-
-  <section data-in="glass">
+<main id="stage"><div id="frame"></div><div id="pins"><svg aria-hidden="true"></svg></div><div id="tip"></div><div id="dist"></div></main>
+<header>
+  <a class="brand" href="https://github.com/yair-hamo/beetrack">beetrack</a>
+  <nav id="tabs" aria-label="Page"><button data-t="tour">Tour</button><button data-t="explore">Explore</button><button data-t="glass">Glass size</button></nav>
+</header>
+<div id="tour">
+  <div id="say" aria-live="polite"><h1></h1><div id="txt"></div></div>
+  <div class="go"><button class="back">Back</button><button class="next">Next</button></div>
+  <ol id="stops"></ol>
+</div>
+<div id="tools" hidden>
+  <section data-in="explore" class="first"><h2>Look at</h2><div class="row" id="modes"><button data-m="rig">The rig</button><button data-m="cage">One cage</button><button data-m="system">With camera</button></div></section>
+  <section data-in="glass" class="first">
     <h2>Will the glass fit?</h2>
     <div class="nums">
       <span></span><b>Glass</b><b>Printed cage</b>
@@ -68,310 +139,341 @@ canvas{display:block;position:absolute;inset:0;touch-action:none}
     <svg id="draw" viewBox="0 0 304 186" role="img" aria-label="Glass in its grooves, drawn to scale"></svg>
     <ul class="v" id="why"></ul>
   </section>
-
-  <section>
-    <h2>Move the parts</h2>
-    <div data-in="rig cage system"><label class="s" for="ex">Pull apart <span id="exv"></span></label><input id="ex" type="range" min="0" max="100" value="0"></div>
+  <section><h2>Move the parts</h2>
+    <div data-in="explore"><label class="s" for="ex">Pull apart <span id="exv"></span></label><input id="ex" type="range" min="0" max="100" value="0"></div>
     <label class="s" for="gl">Slide the glass up <span id="glv"></span></label><input id="gl" type="range" min="0" max="110" value="0">
-    <div data-in="rig system">
-      <label class="s" for="lo">Take a cage out <span id="lov"></span></label><input id="lo" type="range" min="0" max="100" value="0">
-      <select id="which" aria-label="Which cage to take out"><option value="1">Bottom left</option><option value="0">Bottom right</option><option value="3">Top left</option><option value="2">Top right</option></select>
-    </div>
+    <div data-in="explore" data-rig><label class="s" for="lo">Take a cage out <span id="lov"></span></label><input id="lo" type="range" min="0" max="100" value="0">
+      <select id="which" aria-label="Which cage to take out"><option value="1">Bottom left</option><option value="0">Bottom right</option><option value="3">Top left</option><option value="2">Top right</option></select></div>
   </section>
-
-  <section>
-    <h2>Cut it open</h2>
-    <div class="row" id="cuts"><button data-c="">Whole</button><button data-c="x">Side</button><button data-c="y">Front</button><button data-c="z">Top</button></div>
-    <div id="cutbox"><label class="s" for="cp">Cut position <span id="cpv"></span></label><input id="cp" type="range" min="0" max="1000" value="500"></div>
-  </section>
-
-  <section>
-    <h2>Show</h2>
-    <div class="checks" id="shows"></div>
-  </section>
-
-  <section>
-    <h2>Measure</h2>
-    <button id="measure" aria-pressed="false">Measure between two points</button>
-    <p id="mtext">Turn on, then click two points. Clicks snap to a nearby corner.</p>
-  </section>
-</aside>
-<main id="stage">
-  <div id="frame"></div>
-  <div id="views">
-    <button data-v="iso">Angle</button><button data-v="front">Front</button><button data-v="back">Back</button><button data-v="side">Side</button><button data-v="top">Top</button><button data-v="lens" data-in="rig system" aria-pressed="false">What the camera sees</button>
-  </div>
-  <div id="tip"></div><div id="dist"></div>
-  <div id="hint"></div>
-</main>
+  <section><h2>Cut it open</h2><div class="row" id="cuts"><button data-c="">Whole</button><button data-c="x">Side</button><button data-c="y">Front</button><button data-c="z">Top</button></div>
+    <div id="cutbox"><label class="s" for="cp">Cut position <span id="cpv"></span></label><input id="cp" type="range" min="0" max="1000" value="500"></div></section>
+  <section><h2>Show</h2><div class="checks" id="shows"></div></section>
+  <section><h2>Measure</h2><button class="b" id="measure" aria-pressed="false">Measure between two points</button><p id="mtext"></p></section>
+</div>
+<div id="views" hidden><button data-v="iso">Angle</button><button data-v="front">Front</button><button data-v="back">Back</button><button data-v="side">Side</button><button data-v="top">Top</button><button data-v="lens" data-rig aria-pressed="false">Camera's view</button></div>
+<div id="bees"><span>Simulated bees</span><button id="pause">Pause</button></div>
 <script>/*THREE*/</script>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>
 "use strict";
-const D = JSON.parse(document.getElementById("data").textContent), P = D.p, $ = id => document.getElementById(id);
-const stage = $("stage");
+const D = JSON.parse(document.getElementById("data").textContent), P = D.p, $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)];
+const V3 = (x, y, z) => new T3.Vector3(x, y, z), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, stage = $("stage");
 let renderer;
-try { renderer = new T3.WebGLRenderer({antialias: true}); }
-catch (e) { $("hint").textContent = "This browser can't show 3D (WebGL is off). Try Chrome or Safari."; throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.localClippingEnabled = true;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
-stage.prepend(renderer.domElement);
-const scene = new T3.Scene(); scene.background = new T3.Color(0xe6eaec);
-const cam = new T3.PerspectiveCamera(30, 1, 5, 6000); cam.up.set(0, 0, 1);
-const ctl = new T3.OrbitControls(cam, renderer.domElement); ctl.enableDamping = false;
-scene.add(new T3.HemisphereLight(0xffffff, 0x9aa2aa, 1.9));
-const sun = new T3.DirectionalLight(0xffffff, 2.2); sun.position.set(-350, 500, 750); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
-Object.assign(sun.shadow.camera, {left: -650, right: 650, top: 650, bottom: -650, near: 50, far: 2200}); scene.add(sun);
-const floor = new T3.Mesh(new T3.PlaneGeometry(6000, 6000), new T3.ShadowMaterial({opacity: .16})); floor.receiveShadow = true; scene.add(floor);
+try { renderer = new T3.WebGLRenderer({antialias: true, alpha: true}); }
+catch (e) { document.body.innerHTML = '<div id="fail">This browser can\'t show 3D because WebGL is off. Try Chrome, Edge or Safari on another computer.</div>'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setClearAlpha(0);
+renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+renderer.toneMapping = T3.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
+const cv = renderer.domElement; stage.prepend(cv);
+cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "3D model of the recording rig. Drag to turn it, scroll to zoom.");
+const scene = new T3.Scene(), pm = new T3.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new T3.RoomEnvironment(), .03).texture; scene.environmentIntensity = .62;
+const cam = new T3.PerspectiveCamera(28, 1, 5, 7000); cam.up.set(0, 0, 1);
+const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = !calm; ctl.dampingFactor = .09; ctl.minDistance = 60; ctl.maxDistance = 3500;
+const sun = new T3.DirectionalLight(0xfff1dc, 2.5); sun.position.set(-420, 620, 900); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .5; sun.shadow.radius = 5;
+Object.assign(sun.shadow.camera, {left: -480, right: 480, top: 480, bottom: -480, near: 100, far: 2400}); sun.target.position.set(0, 120, 60); scene.add(sun, sun.target);
+const rim = new T3.DirectionalLight(0xe6f1ff, 1.9); rim.position.set(420, -800, 380); scene.add(rim);
+const floor = new T3.Mesh(new T3.PlaneGeometry(9000, 9000), new T3.ShadowMaterial({opacity: .26, color: 0x173033})); floor.receiveShadow = true; scene.add(floor);
 
-/* ---------- materials: solid front, flat-coloured inside, so a cut looks solid ---------- */
-const clip = new T3.Plane(new T3.Vector3(-1, 0, 0), 0);
-const LOOK = { // colour, opacity, name, show-group
-  stand: ["#6d747e", 1, "Stand", "stand"], cage: ["#f3f3ef", 1, "Cage", "cage"], found: ["#dcae52", 1, "Foundation (5 mm cells)", "found"],
-  glass: ["#a9dbe8", .17, "Glass", "glass"], cap: ["#e9e9e4", 1, "Queen-cell cap", "tops"], holder: ["#2e6fd0", 1, "Queen-cell holder", "tops"],
-  wax: ["#9a6634", 1, "Queen cell", "tops"], tube: ["#dfeaf0", .32, "Feeder tube", "feed"], tubecap: ["#dfeaf0", .5, "Feeder cap", "feed"],
-  candy: ["#edcc80", 1, "Candy", "feed"], liquid: ["#b7dcf0", .55, "Water / sugar water", "feed"], plug: ["#e9e9e4", 1, "Feeder plug", "plug"],
-  alu: ["#bcc2c8", 1, "2020 aluminium rail", "sys"], camera: ["#2b2e33", 1, "Camera", "sys"], lens: ["#16171a", 1, "12 mm lens", "sys"],
-  frame: ["#42454b", 1, "Light box", "sys"], opal: ["#fffaf0", 1, "Opal light panel", "sys"], polar: ["#4c4c57", .25, "Polariser", "sys"]
+/* ---------- parts ---------- */
+const clip = new T3.Plane(V3(-1, 0, 0), 0);
+const LOOK = { // colour, opacity, name, group, roughness
+  stand: ["#4b555e", 1, "Stand", "stand", .62], cage: ["#f6f5f0", 1, "Cage", "cage", .55], found: ["#e2a233", 1, "Comb foundation", "found", .42],
+  glass: ["#d9f1f2", .13, "Glass", "glass", .04], cap: ["#efeee8", 1, "Cap for an unused hole", "tops", .5], holder: ["#1f62cf", 1, "Queen-cell holder", "tops", .35],
+  wax: ["#9b622c", 1, "Queen cell", "tops", .55], tube: ["#eef7f8", .26, "Feeder tube", "feed", .06], tubecap: ["#eef7f8", .5, "Feeder cap", "feed", .2],
+  candy: ["#efca78", 1, "Candy", "feed", .6], liquid: ["#a9d8ee", .5, "Water or sugar water", "feed", .05], plug: ["#efeee8", 1, "Feeder plug", "plug", .5],
+  alu: ["#c3c9ce", 1, "Aluminium rail", "sys", .32], camera: ["#1d2023", 1, "Camera", "sys", .45], lens: ["#101113", 1, "12 mm lens", "sys", .25],
+  frame: ["#33383d", 1, "Light box", "sys", .6], opal: ["#fff7e8", 1, "Light panel", "sys", .6], polar: ["#c9c4b4", .08, "Polarising film", "sys", .1]
 };
-const mats = {};
+const mats = {}, honey = new T3.Color(0xc9811a);
 for (const k in LOOK) {
-  const [c, o] = LOOK[k], tr = o < 1, col = new T3.Color(c);
+  const [c, o, , , rough] = LOOK[k], tr = o < 1, col = new T3.Color(c);
   mats[k] = {
-    front: new T3.MeshStandardMaterial({color: col, roughness: tr ? .15 : .75, metalness: k === "alu" ? .35 : 0, transparent: tr, opacity: o, depthWrite: !tr, side: tr ? T3.DoubleSide : T3.FrontSide, flatShading: true,
-      emissive: k === "opal" ? 0xfff3df : 0, emissiveIntensity: k === "opal" ? .8 : 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}),
-    back: tr ? null : new T3.MeshBasicMaterial({color: col.clone().lerp(new T3.Color(0xb5532a), .35), side: T3.BackSide}),
-    edge: new T3.LineBasicMaterial({color: k === "glass" ? 0x2f7f92 : 0x2a3038, transparent: true, opacity: tr ? .55 : .38})
+    front: new T3.MeshStandardMaterial({color: col, roughness: rough, metalness: k === "alu" ? .25 : 0, transparent: tr, opacity: o, depthWrite: !tr, side: tr ? T3.DoubleSide : T3.FrontSide,
+      emissive: k === "opal" ? 0xfff0d6 : k === "found" ? 0x7a4300 : 0, emissiveIntensity: k === "opal" ? 1.5 : k === "found" ? .22 : 0, envMapIntensity: tr ? 1.8 : 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}),
+    back: tr ? null : new T3.MeshBasicMaterial({color: col.clone().lerp(honey, .32), side: T3.BackSide}),
+    edge: new T3.LineBasicMaterial({color: k === "glass" ? 0x3f8f97 : 0x10262a, transparent: true, opacity: k === "glass" ? .75 : tr ? .3 : k === "found" ? .13 : .16})
   };
 }
 const bin = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
 function geom(o) {
-  const g = new T3.BufferGeometry();
-  g.setAttribute("position", new T3.BufferAttribute(new Float32Array(bin(o.v)), 3));
-  g.setIndex(new T3.BufferAttribute(new Uint32Array(bin(o.i)), 1)); g.computeVertexNormals(); g.computeBoundingBox();
-  g.userData.edges = new T3.EdgesGeometry(g, 28); return g;
+  let g = new T3.BufferGeometry();
+  g.setAttribute("position", new T3.BufferAttribute(new Float32Array(bin(o.v)), 3)); g.setIndex(new T3.BufferAttribute(new Uint32Array(bin(o.i)), 1));
+  const edges = new T3.EdgesGeometry(g, 28); g = T3.toCreasedNormals(g, .6); g.userData.edges = edges; return g;
 }
 const solids = [], insides = [];
 function part(kind, g) {
   const grp = new T3.Group(), m = mats[kind], a = new T3.Mesh(g, m.front);
-  a.castShadow = LOOK[kind][1] === 1; a.receiveShadow = a.castShadow; a.userData.kind = kind; grp.add(a); solids.push(a);
+  a.castShadow = LOOK[kind][1] === 1; a.receiveShadow = a.castShadow && kind !== "opal"; a.userData.kind = kind; grp.add(a); solids.push(a);
   if (m.back) { const b = new T3.Mesh(g, m.back); insides.push(b); grp.add(b); }
   if (kind !== "wax") grp.add(new T3.LineSegments(g.userData.edges, m.edge));
   if (LOOK[kind][1] < 1) a.renderOrder = kind === "liquid" ? 1 : kind === "glass" ? 3 : 2;
   grp.userData.kind = kind; return grp;
 }
 const G = {}; for (const k in D.geo) G[k] = geom(D.geo[k]);
-
-/* ---------- scene ---------- */
 const stand = part("stand", G.stand); scene.add(stand);
 const sys = new T3.Group(); for (const s of D.system) sys.add(part(s.kind, geom(s))); scene.add(sys);
-const cages = P.origins.map(o => {
+
+/* ---------- bees: ten per cage, walking on the comb; an animation, not data ---------- */
+const PAINT = ["#ff4f9a", "#ff8a1f", "#ffe23d", "#5fe05a", "#2fd6d6", "#3f7dff", "#a45cff", "#ff3b30", "#ffffff", "#9ff0c8"], N = 10, TRAIL = 80;
+function beeShape() {
+  const list = [], add = (g, sx, sy, sz, x, y, z, paint) => {
+    g = g.clone().scale(sx, sy, sz).translate(x, y, z).toNonIndexed(); const p = g.attributes.position, c = new Float32Array(p.count * 3), t = new T3.Color();
+    for (let i = 0; i < p.count; i++) { t.set(typeof paint === "string" ? paint : paint(p.getX(i), p.getZ(i))); c.set([t.r, t.g, t.b], i * 3); }
+    g.setAttribute("color", new T3.BufferAttribute(c, 3)); g.deleteAttribute("uv"); list.push(g); };
+  const ball = new T3.SphereGeometry(1, 20, 14);
+  add(ball.clone().rotateZ(Math.PI / 2), 3.9, 2.15, 1.9, -3.5, 0, 0, x => { const u = (x + 7.4) / 7.8; return u < .16 ? "#2a190c" : Math.sin(u * 27) > -.05 ? "#c07d26" : "#38220f"; });
+  add(ball, 2.15, 2.05, 1.95, 1.7, 0, .25, "#6e4a22"); add(ball, 1.15, 1.75, 1.2, 4.5, 0, -.1, "#33210f");
+  for (const s of [-1, 1]) {
+    add(ball, .55, .5, .8, 4.7, 1.35 * s, .1, "#0d0907");
+    const limb = (x0, y0, z0, x1, y1, z1, r) => { const a = V3(x0, y0, z0), b = V3(x1, y1, z1), d = b.clone().sub(a), g = new T3.CylinderGeometry(r * .7, r, d.length(), 5); g.applyMatrix4(new T3.Matrix4().makeRotationFromQuaternion(new T3.Quaternion().setFromUnitVectors(V3(0, 1, 0), d.normalize()))); const m = a.add(b).multiplyScalar(.5); add(g, 1, 1, 1, m.x, m.y, m.z, "#2b1a0c"); };
+    limb(5.2, .5 * s, .3, 6.6, 1.3 * s, .7, .14); limb(6.6, 1.3 * s, .7, 7.9, 1.6 * s, .1, .12);
+    for (const [x, dx] of [[2.9, 2], [1.6, .2], [.4, -2.2]]) { limb(x, 1.3 * s, -.5, x + dx * .6, 3.5 * s, .3, .24); limb(x + dx * .6, 3.5 * s, .3, x + dx, 4.7 * s, -2.1, .17); }
+  }
+  return T3.mergeGeometries(list);
+}
+function wingShape() { const b = new T3.SphereGeometry(1, 14, 8), l = [-1, 1].map(s => b.clone().scale(4.1, 1.45, .07).rotateZ(-.3 * s).translate(-2.7, 1.5 * s, 2.15)); return T3.mergeGeometries(l); }
+const beeG = beeShape(), wingG = wingShape(), dotG = new T3.SphereGeometry(1, 14, 10).scale(1.25, 1.25, .5).translate(1.7, 0, 2.05), crumbG = new T3.CircleGeometry(.95, 10).rotateX(-Math.PI / 2);
+const beeM = new T3.MeshStandardMaterial({vertexColors: true, roughness: .6}), wingM = new T3.MeshStandardMaterial({color: 0xf3f8fa, transparent: true, opacity: .4, roughness: .12, side: T3.DoubleSide, depthWrite: false}),
+  dotM = new T3.MeshStandardMaterial({roughness: .4, emissive: 0xffffff, emissiveIntensity: .05}), crumbM = new T3.MeshBasicMaterial({side: T3.DoubleSide, toneMapped: false});
+const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+class Colony {
+  constructor(seed, group) {
+    this.r = rng(seed); this.g = new T3.Group(); group.add(this.g); this.t = 0; this.next = 0;
+    const im = (g, m, n) => { const x = new T3.InstancedMesh(g, m, n); x.instanceMatrix.setUsage(T3.DynamicDrawUsage); x.frustumCulled = false; this.g.add(x); return x; };
+    this.body = im(beeG, beeM, N); this.wing = im(wingG, wingM, N); this.dot = im(dotG, dotM, N); this.path = im(crumbG, crumbM, N * TRAIL); this.wing.renderOrder = 1;
+    this.b = []; const c = new T3.Color();
+    for (let i = 0; i < N; i++) { const a = this.r() * 6.28; this.b.push({x: -38 + 76 * ((i * .37) % 1), z: 24 + 40 * this.r(), a, v: 0, wait: this.r() * 2, trail: [], speed: 13 + 12 * this.r(), ...this.goal()}); c.set(PAINT[i]); this.dot.setColorAt(i, c); for (let k = 0; k < TRAIL; k++) this.path.setColorAt(i * TRAIL + k, c); }
+    for (let i = 0; i < 260; i++) this.step(.06); this.write();
+  }
+  goal() { const r = this.r, u = r(); if (u < .3 && this.b.filter(b => b.visit).length < 3) { const a = Math.PI + r() * Math.PI; return {gx: 12.5 * Math.cos(a), gz: 70 + 11 * Math.sin(a), stay: 2.5 + 4 * r(), visit: true}; }
+    if (u < .5) return {gx: P.feedX[Math.floor(r() * 3)] + 3 * r(), gz: 28, stay: 2 + 4 * r(), visit: false}; return {gx: -41 + 82 * r(), gz: 26 + 58 * r(), stay: .3 + 2.2 * r(), visit: false}; }
+  step(dt) {
+    this.t += dt;
+    for (const b of this.b) {
+      let dx = b.gx - b.x, dz = b.gz - b.z, d = Math.hypot(dx, dz), want = 0;
+      if (b.wait > 0) { b.wait -= dt; if (b.visit && d < 6) { dx = -b.x; dz = 74 - b.z; } else dx = dz = 0; if (b.wait <= 0 && d < 6) Object.assign(b, this.goal()); }
+      else if (d < 3) b.wait = b.stay; else want = b.speed * Math.min(1, d / 8);
+      for (const o of this.b) if (o !== b) { const ex = b.x - o.x, ez = b.z - o.z, e = Math.hypot(ex, ez) || 1; if (e < 13) { const f = (13 - e) / 13; b.x += ex / e * f * 22 * dt; b.z += ez / e * f * 22 * dt; if (want) { dx += ex / e * f * 30; dz += ez / e * f * 30; } } }
+      const cx = b.x, cz = b.z - 79, c = Math.hypot(cx, cz * .75); if (c < 14 && cz > -16) { b.x += cx / (c || 1) * (14 - c) * 4 * dt; b.z += (cz / (c || 1)) * (14 - c) * 3 * dt; if (want) dx += Math.sign(cx || 1) * 14; }
+      if (dx || dz) { let t = Math.atan2(dz, dx) - b.a; t = Math.atan2(Math.sin(t), Math.cos(t)); b.a += t * Math.min(1, 4.5 * dt); }
+      b.v += (want - b.v) * Math.min(1, 6 * dt); b.x += Math.cos(b.a) * b.v * dt; b.z += Math.sin(b.a) * b.v * dt;
+      b.x = Math.max(-42, Math.min(42, b.x)); b.z = Math.max(24, Math.min(86, b.z));
+    }
+    if (this.t > this.next) { this.next = this.t + .14; for (const b of this.b) { b.trail.unshift([b.x, b.z]); if (b.trail.length > TRAIL) b.trail.pop(); } this.fresh = true; }
+  }
+  write() {
+    const m = new T3.Matrix4();
+    this.b.forEach((b, i) => { const a = b.a + Math.sin(this.t * 13 + i * 2) * .035 * Math.min(1, b.v / 8), c = Math.cos(a), s = Math.sin(a);
+      m.set(c, s, 0, b.x, 0, 0, 1, 9.3, s, -c, 0, b.z, 0, 0, 0, 1); this.body.setMatrixAt(i, m); this.wing.setMatrixAt(i, m); this.dot.setMatrixAt(i, m); });
+    this.body.instanceMatrix.needsUpdate = this.wing.instanceMatrix.needsUpdate = this.dot.instanceMatrix.needsUpdate = true;
+    if (this.path.visible && this.fresh) { this.fresh = false; this.b.forEach((b, i) => { for (let k = 0; k < TRAIL; k++) { const p = b.trail[k], q = p ? 1 - k / TRAIL * .75 : 0; m.makeScale(q, 1, q); if (p) m.setPosition(p[0], 7.35 + i * .02, p[1]); this.path.setMatrixAt(i * TRAIL + k, m); } }); this.path.instanceMatrix.needsUpdate = true; }
+  }
+}
+const cages = P.origins.map((o, n) => {
   const g = new T3.Group(); g.userData = {o, items: []};
   const put = (kind, x, y, dir) => { const p = part(kind, G[kind]); p.userData.home = [x, y]; p.userData.dir = dir; g.add(p); g.userData.items.push(p); };
   put("cage", 0, 0, null); put("found", 0, 0, "found");
   P.qcX.forEach((x, j) => (j === 1 ? ["holder", "wax"] : ["cap"]).forEach(k => put(k, x, P.qcY, "top")));
   P.feedX.forEach((x, j) => { ["tube", "tubecap", j ? "liquid" : "candy"].forEach(k => put(k, x, 0, "feed")); put("plug", x, 0, "feed"); });
-  const ge = new T3.BoxGeometry(1, 1, 1); ge.userData.edges = new T3.EdgesGeometry(ge);
-  const gl = part("glass", ge); gl.userData.dir = "glass"; g.add(gl); g.userData.glass = gl; g.userData.items.push(gl);
-  scene.add(g); return g;
+  const ge = new T3.BoxGeometry(1, 1, 1).toNonIndexed(); ge.userData.edges = new T3.EdgesGeometry(ge);
+  const gl = part("glass", ge); gl.userData.dir = "glass"; g.add(gl); g.userData.items.push(gl);
+  g.userData.bees = new Colony(11 + n * 7, g); scene.add(g); return g;
 });
 
-/* ---------- state ---------- */
-const S = {mode: "rig", ex: 0, gl: 0, lo: 0, which: 1, cut: "", cp: {x: 500, y: 500, z: 500}, lens: false, measure: false,
-  show: {stand: 1, cage: 1, found: 1, glass: 1, tops: 1, feed: 1, plug: 0},
-  g: {w: P.glassW, h: P.glassH, t: P.glassT}, r: {w: P.routeW, h: P.routeH, t: P.routeT}};
-const single = () => S.mode === "cage" || S.mode === "glass";
-let dirty = true; const redraw = () => { dirty = true; };
-const f1 = v => (Math.round(v * 100) / 100).toString();
-
+/* ---------- state: T = where the parts should be, A = where they are now ---------- */
+const T = {ex: 0, gl: 0, lo: 0, tops: 0, feed: 0}, A = {...T}, S = {tab: "", mode: "rig", stop: 0, which: 1, cut: "", cp: {x: 500, y: 500, z: 500}, lens: false, measure: false, paused: calm, paths: false,
+  show: {stand: 1, cage: 1, found: 1, glass: 1, tops: 1, feed: 1, plug: 0, bees: 1}, g: {w: P.glassW, h: P.glassH, t: P.glassT}, r: {w: P.routeW, h: P.routeH, t: P.routeT}};
+let intro = calm ? 9 : 0, dirty = true, shade = true;
+const single = () => S.mode === "cage", redraw = () => { dirty = true; }, f1 = v => (Math.round(v * 100) / 100).toString();
 function layout() {
-  const one = single(), t = S.mode === "glass" ? 0 : S.ex / 100;
-  stand.visible = !one && !!S.show.stand; sys.visible = S.mode === "system" && !S.lens;
-  floor.position.z = S.mode === "system" ? P.tableZ : 0;
+  const one = single(), t = A.ex / 100;
+  stand.visible = !one && !!S.show.stand; sys.visible = S.mode === "system" && !S.lens; floor.position.z = S.mode === "system" ? P.tableZ : 0;
   cages.forEach((c, i) => {
-    const [ox, oy, oz] = c.userData.o; c.visible = !one || i === 1;
-    let x = one ? 0 : ox, y = one ? 0 : oy, z = one ? 0 : oz;
-    const full = one || i === 1, k = full ? t : 0;
-    if (!one) {
-      z += t * (i < 2 ? 60 : 75);
-      if (i === S.which && S.lo) { const u = S.lo / 100, up = Math.min(1, u / .45), out = Math.max(0, (u - .45) / .55); z += P.lift * up; y += 150 * out; }
-    }
+    const [ox, oy, oz] = c.userData.o; c.visible = !one || i === 1; let x = one ? 0 : ox, y = one ? 0 : oy, z = one ? 0 : oz; const k = one || i === 1 ? t : 0, picked = one || i === S.which;
+    if (!one) { z += t * (i < 2 ? 60 : 75); if (i === S.which) { const u = A.lo / 100, up = Math.min(1, u / .45), out = Math.max(0, (u - .45) / .55); z += P.lift * up; y += 150 * out; }
+      const w = Math.min(1, Math.max(0, (intro - .25 - [0, .16, .38, .54][i]) / .85)); z += 190 * Math.pow(1 - w, 3); }
     c.position.set(x, y, z);
-    const slide = (one || i === S.which) ? S.gl : 0, topLift = Math.max(50 * k, slide ? slide + 8 : 0);
+    const slide = picked ? A.gl : 0, topLift = Math.max(50 * k, slide > .1 ? slide + 8 : 0) + (picked ? A.tops : 0);
     for (const p of c.userData.items) {
-      const kd = p.userData.kind, d = p.userData.dir, h = p.userData.home || [0, 0];
-      p.visible = !!S.show[LOOK[kd][3]] && !(kd !== "plug" && LOOK[kd][3] === "feed" && S.show.plug);
-      if (d === "glass") {
-        const {w, h: gh, t: gt} = S.g; p.scale.set(w, gt, gh);
-        p.position.set(0, P.yGlass + P.routeT / 2 + 150 * k, P.zFloor - P.groove + gh / 2 + slide + 10 * k);
-      } else p.position.set(h[0], h[1] + (d === "found" ? 75 * k : d === "feed" ? -105 * k : 0), d === "top" ? topLift : 0);
+      const kd = p.userData.kind, d = p.userData.dir, h = p.userData.home || [0, 0]; p.visible = !!S.show[LOOK[kd][3]] && !(kd !== "plug" && LOOK[kd][3] === "feed" && S.show.plug);
+      if (d === "glass") { const {w, h: gh, t: gt} = S.g; p.scale.set(w, gt, gh); p.position.set(0, P.yGlass + P.routeT / 2 + 150 * k, P.zFloor - P.groove + gh / 2 + slide + 10 * k); }
+      else p.position.set(h[0], h[1] + (d === "found" ? 75 * k : d === "feed" ? -105 * k - (picked ? A.feed : 0) : 0), d === "top" ? (kd === "cap" ? topLift - (picked ? A.tops : 0) : topLift) : 0);
     }
+    c.userData.bees.g.visible = !!S.show.bees && k < .02 && slide < 1 && !(picked && A.tops + A.feed > 1) && !S.cut && !!S.show.found;
+    c.userData.bees.path.visible = S.paths;
   });
-  redraw();
+  shade = true; redraw();
 }
-
-/* ---------- cut ---------- */
-const box = () => single() ? {x: [-55, 55], y: [0, 27], z: [0, 108]} : S.mode === "system" ? {x: [-150, 150], y: [-120, 565], z: [P.tableZ, 270]} : {x: [-125, 125], y: [-95, 80], z: [0, 232]};
+const SIZE = () => single() ? {x: [-55, 55], y: [0, 27], z: [0, 108]} : S.mode === "system" ? {x: [-150, 150], y: [-120, 565], z: [P.tableZ, 270]} : {x: [-125, 125], y: [-95, 80], z: [0, 232]};
+const fill = e => e.style.setProperty("--f", (e.value - e.min) / (e.max - e.min) * 100 + "%");
 function cut() {
-  const a = S.cut, on = !!a; $("cutbox").hidden = !on;
-  document.querySelectorAll("#cuts button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === a));
-  if (on) {
-    const [lo, hi] = box()[a], v = lo + (hi - lo) * S.cp[a] / 1000; $("cp").value = S.cp[a];
-    clip.normal.set(a === "x" ? 1 : 0, a === "y" ? -1 : 0, a === "z" ? -1 : 0); clip.constant = a === "x" ? -v : v;
-    $("cpv").textContent = Math.round(v) + " mm";
-  }
+  const a = S.cut, on = !!a; $("cutbox").hidden = !on; all("#cuts button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === a));
+  if (on) { const [lo, hi] = SIZE()[a], v = lo + (hi - lo) * S.cp[a] / 1000; $("cp").value = S.cp[a]; fill($("cp")); clip.normal.set(a === "x" ? 1 : 0, a === "y" ? -1 : 0, a === "z" ? -1 : 0); clip.constant = a === "x" ? -v : v; $("cpv").textContent = Math.round(v) + " mm"; }
   for (const k in mats) for (const m of Object.values(mats[k])) if (m) m.clippingPlanes = on ? [clip] : [];
-  insides.forEach(b => b.visible = on);
-  redraw();
+  insides.forEach(b => b.visible = on); layout();
 }
 
-/* ---------- views ---------- */
-const VIEW = {iso: [-.52, .72, .46], front: [0, 1, .0001], back: [.0001, -1, .12], side: [-1, .0001, .08], top: [0, .02, 1]};
+/* ---------- camera ---------- */
+const VIEW = {iso: [-.55, .74, .36], front: [0, 1, .02], back: [.42, -.86, .3], side: [-1, .02, .06], top: [0, .03, 1]}, LENS = {f: 12, sw: 2448 * .00345, sh: 2048 * .00345}, FOV = 28;
+const narrow = () => innerWidth <= 820, leftW = () => narrow() ? 0 : Math.min(420, innerWidth * .36) + 16;
+let fly = null;
+const free = () => ({w: stage.clientWidth - leftW(), h: stage.clientHeight});
+function flyTo(center, r, dir, ms = 1300, fov = FOV) {
+  const f = free(), half = Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(1, f.w / f.h)), d = V3(...dir).normalize(), dist = r / Math.sin(half), sph = v => { const l = v.length(); return [Math.atan2(v.x, v.y), Math.asin(v.z / l), Math.log(l)]; };
+  const a = sph(cam.position.clone().sub(ctl.target)), b = sph(d.multiplyScalar(dist)); while (b[0] - a[0] > Math.PI) b[0] -= 2 * Math.PI; while (b[0] - a[0] < -Math.PI) b[0] += 2 * Math.PI;
+  fly = {t: 0, ms: calm ? 1 : ms, a, b, c0: ctl.target.clone(), c1: center.clone(), f0: cam.fov, f1: fov}; if (!ready) { fly.ms = 1; } redraw();
+}
+function stepFly(dt) {
+  if (!fly) return; fly.t = Math.min(1, fly.t + dt * 1000 / fly.ms); const u = fly.t, e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, m = i => fly.a[i] + (fly.b[i] - fly.a[i]) * e, l = Math.exp(m(2));
+  ctl.target.lerpVectors(fly.c0, fly.c1, e); cam.position.set(Math.sin(m(0)) * Math.cos(m(1)) * l, Math.cos(m(0)) * Math.cos(m(1)) * l, Math.sin(m(1)) * l).add(ctl.target); cam.fov = fly.f0 + (fly.f1 - fly.f0) * e; cam.updateProjectionMatrix(); cam.lookAt(ctl.target);
+  if (fly.t === 1) { fly = null; ctl.enabled = !S.lens; if (S.lens) $("frame").classList.add("on"); } redraw();
+}
+function lensOn(on) { S.lens = on; $("frame").classList.remove("on"); document.querySelector("[data-v=lens]").setAttribute("aria-pressed", on); ctl.enabled = !on; if (on) placeLens(); layout(); }
+function placeLens(now) {
+  const f = free(), asp = LENS.sw / LENS.sh, fh = Math.min(f.h - (narrow() ? 100 : 190), (f.w - 50) / asp), fw = fh * asp, fr = $("frame"); Object.assign(fr.style, {width: fw + "px", height: fh + "px", left: leftW() + (f.w - fw) / 2 + "px", top: (f.h - fh) / 2 + "px"});
+  const fov = 2 * Math.atan(LENS.sh / 2 / LENS.f * f.h / fh) * 180 / Math.PI, dist = P.glassFrontY + P.camDist, half = Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(1, f.w / f.h)); flyTo(V3(0, 0, P.axisZ), dist * Math.sin(half), [0, 1, 0], now ? 1 : 1700, fov);
+}
 function view(name) {
-  setLens(false); const b = box(), pull = single() && S.ex > 0 ? 1 : 0, y0 = b.y[0] - 150 * pull * S.ex / 100, y1 = b.y[1] + 150 * pull * S.ex / 100;
-  const c = new T3.Vector3(0, (y0 + y1) / 2, (b.z[0] + b.z[1]) / 2), dir = new T3.Vector3(...VIEW[name]).normalize();
-  const r = .5 * Math.hypot(b.x[1] - b.x[0], y1 - y0, b.z[1] - b.z[0]) * 1.06, half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.min(1, cam.aspect));
-  ctl.target.copy(c); cam.position.copy(c).addScaledVector(dir, r / Math.sin(half)); ctl.update(); redraw();
+  if (S.lens) lensOn(false); const b = SIZE(), k = single() ? T.ex / 100 : 0, y0 = b.y[0] - 150 * k, y1 = b.y[1] + 150 * k, up = !single() ? T.ex * .6 : 50 * k;
+  flyTo(V3(0, (y0 + y1) / 2, (b.z[0] + b.z[1] + up) / 2), .5 * Math.hypot(b.x[1] - b.x[0], y1 - y0, b.z[1] - b.z[0] + up) * 1.04, VIEW[name]);
 }
-const LENS = {f: 12, sw: 2448 * .00345, sh: 2048 * .00345};
-function setLens(on) {
-  S.lens = on; const b = document.querySelector("[data-v=lens]"); b.setAttribute("aria-pressed", on); ctl.enabled = !on; $("frame").style.display = on ? "block" : "none";
-  if (!on) { cam.fov = 30; cam.updateProjectionMatrix(); }
-  layout(); lensFrame(); hint();
+
+/* ---------- tour ---------- */
+const px = d => LENS.f / d / .00345;
+const TOUR = [
+  {n: "The rig", h: "Four cages, one camera", p: ["Each cage is home to 10 paint-marked workers and a queen cell. One camera films all four together for up to 48 hours, and beetrack follows every bee.", "The top row stands behind the bottom row, so you can reach into any cage from above."], m: "rig", c: [0, -8, 104], r: 176, d: [-.5, .8, .3]},
+  {n: "Inside a cage", h: "Everything lifts out", p: ["The bees' room is 100 × 90 mm and only 15 mm deep from comb to glass, so they stay in view.", "Glass, comb, holders and feeders slide or push in. No tools."], m: "cage", ex: 100, c: [0, 14, 66], r: 158, d: [-.86, .62, .36],
+    pins: [["Glass", "slides in from the top", [0, 173.5, 106], -40, -46, 120], ["Comb foundation", "printed, 5 mm cells", [0, 82, 94], -70, -62], ["Queen cell in its holder", "", [0, 14.5, 158], 34, -34], ["Cage", "110 × 100 × 27 mm", [-55, 8, 10], 36, 50], ["Feeders", "candy, water, sugar water", [-30, -145, 15], -60, 62]]},
+  {n: "The queen cell", h: "Every visit in view", p: ["The queen cell hangs from a blue holder in the middle of the cage, just in front of the comb. The camera sees each worker that comes to it, and how long she stays.", "Hold the peg and lift it straight out. The cage stays in the stand. White caps close the two holes you don't use."], m: "cage", c: [7, 14, 74], r: 53, d: [-.42, .86, .2]},
+  {n: "Food and water", h: "Feeders push in from behind", p: ["Three clear tubes: one with candy, two with water or sugar water. You reach them from the back, with the cage in the stand.", "When you pull a tube, close its hole with a plug so no bee gets out."], m: "cage", feed: 34, c: [0, -26, 52], r: 88, d: [.5, -.8, .34]},
+  {n: "Taking a cage out", h: "Lift, then pull", p: ["Raise the cage 46 mm and pull it towards you. Its glass, queen cell and feeders come along, and the other three cages stay put.", "To put it back, lower it into its channel. The stand guides it in."], m: "rig", lo: 88, c: [18, 30, 112], r: 178, d: [-.72, .62, .32]},
+  {n: "Light and camera", h: "The camera looks through the light", p: ["A glowing 30 × 30 cm panel lights all four cages evenly, and the lens looks through a hole in its middle. Polarising film on both is there to cut reflections from the glass.", "This half is still a plan. The cages and the stand are fully designed."], m: "system", c: [0, 225, 100], r: 318, d: [-.93, .1, .4]},
+  {n: "What the camera sees", h: "Every bee in one picture", p: [`All four windows fit in a single 5-megapixel image. A 2–3 mm paint dot is about ${Math.round(px(P.camDist + P.rowStep) * 2)}–${Math.round(px(P.camDist) * 3)} pixels wide, enough to tell the colours apart.`, "The bees and the coloured paths here are simulated, to show what gets recorded."], m: "rig", lens: 1, paths: 1}
+];
+TOUR.forEach((s, i) => { const l = document.createElement("li"), b = document.createElement("button"); b.textContent = s.n; b.onclick = () => stop(i); l.append(b); $("stops").append(l); });
+function swap(mode, then) { // fade only when the set of parts changes
+  if (mode === S.mode || !ready || calm) { S.mode = mode; then(true); return; }
+  cv.classList.add("swap"); clearTimeout(swap.t); swap.t = setTimeout(() => { S.mode = mode; then(false); cv.classList.remove("swap"); }, 230);
 }
-function lensFrame() {
-  if (!S.lens) return; const w = stage.clientWidth, h = stage.clientHeight, asp = LENS.sw / LENS.sh, fh = Math.min(h - 110, (w - 32) / asp), fw = fh * asp;
-  Object.assign($("frame").style, {width: fw + "px", height: fh + "px", left: (w - fw) / 2 + "px", top: (h - fh) / 2 + "px"});
-  cam.fov = 2 * Math.atan(LENS.sh / 2 / LENS.f * h / fh) * 180 / Math.PI; cam.updateProjectionMatrix();
-  ctl.target.set(0, 0, P.axisZ); cam.position.set(0, P.glassFrontY + P.camDist, P.axisZ); cam.lookAt(0, 0, P.axisZ); redraw();
+function setParts(o, now) { for (const k in T) { T[k] = o[k] || 0; if (now) A[k] = T[k]; } }
+function stop(i, first) {
+  S.stop = i; const s = TOUR[i], say = $("say"), put = () => { say.querySelector("h1").textContent = s.h; $("txt").innerHTML = s.p.map(t => `<p>${t}</p>`).join(""); say.classList.remove("out"); };
+  if (first || calm) put(); else { say.classList.add("out"); clearTimeout(stop.t); stop.t = setTimeout(put, 240); }
+  all("#stops button").forEach((b, k) => b.setAttribute("aria-current", k === i)); document.querySelector(".back").disabled = !i; document.querySelector(".next").textContent = i === TOUR.length - 1 ? "Explore it yourself" : "Next";
+  history.replaceState(null, "", i ? "#" + (i + 1) : location.pathname + location.search); pins(null);
+  const same = s.m === S.mode; swap(s.m, () => { S.which = 1; S.paths = !!s.paths; S.cut = ""; if (!same) setParts({}, true); setParts(s); lensOn(!!s.lens); cut(); if (!s.lens) flyTo(V3(...s.c), s.r, s.d, same ? 1500 : 1100); pins(s.pins); });
 }
-function hint() {
-  const px = d => (LENS.f / d / .00345).toFixed(1);
-  $("hint").style.color = S.lens ? "#fff" : "";
-  $("hint").textContent = S.lens ? `White frame = the picture from the 12 mm lens, ${P.camDist / 10} cm from the glass. Bottom row ${px(P.camDist)} px per mm, top row ${px(P.camDist + P.rowStep)}.`
-    : "Drag to turn, scroll to zoom, right-drag to move. Point at a part to see its name.";
+document.querySelector(".back").onclick = () => S.stop && stop(S.stop - 1);
+document.querySelector(".next").onclick = () => S.stop < TOUR.length - 1 ? stop(S.stop + 1) : tab("explore");
+addEventListener("keydown", e => { if (S.tab !== "tour" || /INPUT|SELECT/.test(e.target.tagName)) return; if (e.key === "ArrowRight" && S.stop < TOUR.length - 1) stop(S.stop + 1); if (e.key === "ArrowLeft" && S.stop) stop(S.stop - 1); });
+let pinned = [];
+function pins(list) {
+  const box = $("pins"), svg = box.querySelector("svg"); box.classList.remove("on"); clearTimeout(pins.t); if (!list) { pinned = []; return; }
+  pins.t = setTimeout(() => { box.querySelectorAll("div").forEach(d => d.remove()); svg.innerHTML = "";
+    pinned = list.map(([a, b, at, dx, dy, ny]) => { if (narrow() && ny) { dy = ny; dx = 20; at = [at[0], at[1], 12]; } const d = document.createElement("div"); d.textContent = a; if (b) { const s = document.createElement("small"); s.textContent = b; d.append(s); } box.append(d);
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "path"); l.setAttribute("stroke", "#12272a"); l.setAttribute("stroke-width", "1.5"); l.setAttribute("fill", "#12272a"); svg.append(l); return {d, l, at: V3(...at), dx, dy}; }); box.classList.add("on"); redraw(); }, calm ? 0 : 1250);
+}
+function drawPins() {
+  const w = stage.clientWidth, h = stage.clientHeight, q = narrow() ? .5 : 1;
+  for (const p of pinned) { const v = p.at.clone().project(cam), x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h, lx = x + p.dx * q, ly = y + p.dy * q, r = p.dx < 0;
+    p.l.setAttribute("d", `M${x - 3} ${y}a3 3 0 1 0 6 0a3 3 0 1 0-6 0M${x} ${y}L${lx} ${ly}`); const bw = p.d.offsetWidth, bh = p.d.offsetHeight; p.d.style.transform = `translate(${Math.max(4, Math.min(w - bw - 6, r ? lx - bw + 14 : lx - 14))}px,${p.dy < 0 ? ly - bh - 4 : ly + 4}px)`; }
 }
 
 /* ---------- glass fit ---------- */
 function fit() {
-  const {w, h, t} = S.g, r = S.r, cutTol = .5, out = [], add = (s, a, b) => out.push([s, a, b]);
-  const lvl = (v, ok, warn) => v >= ok - 1e-6 ? "ok" : v >= warn - 1e-6 ? "warn" : "bad";
+  const {w, h, t} = S.g, r = S.r, cutTol = .5, out = [], add = (s, a, b) => out.push([s, a, b]), lvl = (v, ok, warn) => v >= ok - 1e-6 ? "ok" : v >= warn - 1e-6 ? "warn" : "bad";
   const side = r.w - w, sg = (r.w - P.inW) / 2, grip = w - P.inW - sg, gripS = grip - cutTol;
   if (side < -1e-6) add("bad", `Too wide by ${f1(-side)} mm`, "It can't enter the side grooves.");
-  else {
-    add(lvl(side, .5, .2), `Side play: ${f1(side)} mm in total`, side < .5 ? "Tight. A slightly large cut would jam." : "Slides in freely.");
-    add(lvl(gripS, .5, 0), gripS < 0 ? "Can slip out of a side groove" : `Side hold: at least ${f1(gripS)} mm`, `Pushed fully to one side, the other edge stays ${f1(Math.max(0, grip))} mm in its groove, or ${f1(Math.max(0, gripS))} mm if the glass is cut 0.5 mm small.`);
-  }
-  const gap = r.h - h, keep = h - (P.cageH - P.zFloor), keepS = keep - cutTol;
+  else { add(lvl(side, .5, .2), `Side play: ${f1(side)} mm in total`, side < .5 - 1e-6 ? "Tight. A slightly large cut would jam." : "Slides in freely.");
+    add(lvl(gripS, .5, 0), gripS < -1e-6 ? "Can slip out of a side groove" : `Side hold: at least ${f1(gripS)} mm`, `Pushed fully to one side, the other edge stays ${f1(Math.max(0, grip))} mm in its groove, or ${f1(Math.max(0, gripS))} mm if the glass is cut 0.5 mm small.`); }
+  const gap = r.h - h, keepS = h - (P.cageH - P.zFloor) - cutTol;
   if (gap < -1e-6) add("bad", `Too tall by ${f1(-gap)} mm`, "It stands above the cage, so the holders can't sit flat.");
-  else {
-    add(lvl(gap, .5, .2), `Top: ${f1(gap)} mm below the cage top`, gap < .5 ? "Tight. A slightly large cut would lift the holders." : "The holders and caps sit flat.");
-    add(keepS >= 0 ? "ok" : "warn", keepS >= 0 ? `Bottom hold: at least ${f1(keepS)} mm` : "Bottom edge can lift out of its groove", keepS >= 0 ? "Even pushed up against the holders, it stays in the bottom groove." : "It sits well at rest. Pushed all the way up while you handle the cage, it can clear the bottom groove.");
-  }
-  const th = r.t - t;
-  add(lvl(th, .5, .2), th < 0 ? `Too thick by ${f1(-th)} mm` : `Thickness play: ${f1(th)} mm`, th < .5 ? "Tight. Check for sagged plastic under the front lip." : "Slides in freely.");
-  const worst = out.some(o => o[0] === "bad") ? "bad" : out.some(o => o[0] === "warn") ? "warn" : "ok";
-  const v = $("verdict"); v.style.color = `var(--${worst})`;
+  else { add(lvl(gap, .5, .2), `Top: ${f1(gap)} mm below the cage top`, gap < .5 - 1e-6 ? "Tight. A slightly large cut would lift the holders." : "The holders and caps sit flat.");
+    add(keepS >= 0 ? "ok" : "warn", keepS >= 0 ? `Bottom hold: at least ${f1(keepS)} mm` : "Bottom edge can lift out of its groove", keepS >= 0 ? "Even pushed up against the holders, it stays in the bottom groove." : "It sits well at rest. Pushed all the way up while you handle the cage, it can clear the bottom groove."); }
+  const th = r.t - t; add(lvl(th, .5, .2), th < 0 ? `Too thick by ${f1(-th)} mm` : `Thickness play: ${f1(th)} mm`, th < .5 - 1e-6 ? "Tight. Check for sagged plastic under the front lip." : "Slides in freely.");
+  const worst = out.some(o => o[0] === "bad") ? "bad" : out.some(o => o[0] === "warn") ? "warn" : "ok", v = $("verdict"); v.style.color = `var(--${worst})`;
   v.textContent = `${f1(w)} × ${f1(h)} × ${f1(t)} mm: ` + {ok: "fits", warn: "works, but look below", bad: "don't order this"}[worst];
-  $("why").innerHTML = out.map(([s, a, b]) => `<li class="${s}"><b>${a}</b>${b}</li>`).join("");
-  mats.glass.front.color.set(worst === "bad" ? "#e08a80" : LOOK.glass[0]); draw();
+  $("why").innerHTML = out.map(([s, a, b]) => `<li class="${s}"><b>${a}</b>${b}</li>`).join(""); mats.glass.front.color.set(worst === "bad" ? "#e5533f" : LOOK.glass[0]); mats.glass.front.opacity = worst === "bad" ? .4 : LOOK.glass[1]; draw();
 }
-function draw() { // two real-scale sections, 8 px per mm, glass pushed to the left / standing on the bottom
+function draw() { // sections at 8 px per mm, glass pushed to the left / standing on the bottom
   const k = 8, {w, h, t} = S.g, r = S.r, sg = (r.w - P.inW) / 2, bg = r.h - (P.cageH - P.zFloor); let s = "";
-  const rect = (x, y, a, b, c, e = "") => a > 0 && b > 0 ? `<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="${c}" ${e}/>` : "";
-  const txt = (x, y, m, a = "start") => `<text x="${x}" y="${y}" font-size="11" fill="#5b6570" text-anchor="${a}">${m}</text>`;
-  const pla = "#c9ced2", gla = "#5fb3c6", ly = P.lip * k, ry = r.t * k, by = 14, gy = ly + (ry - t * k) / 2;
-  // side grooves seen from above: lip in front (top of drawing)
-  const wall = (X, flip) => { const m = (a, b) => flip ? X + 104 - a - b : X + a, solid = (5 - sg) * k; // wall 5 mm, then room
-    s += rect(m(0, 40), 18, 40, ly, pla) + rect(m(0, solid), 18, solid, ly + ry + by, pla) + rect(m(solid, 40 - solid), 18 + ly + ry, 40 - solid, by, pla); return m; };
-  s += txt(0, 11, "Left groove, from above") + txt(304, 11, "Right groove", "end");
-  wall(0, false); wall(200, true);
-  const x0 = (5 - sg) * k; s += rect(x0, 18 + gy, 104 - x0, t * k, gla, 'opacity=".75"');
-  const endGap = Math.max(-1.5, r.w - w) * k, xr = 304 - (5 - sg) * k - endGap; s += rect(200, 18 + gy, xr - 200, t * k, gla, 'opacity=".75"');
-  s += `<path d="M104 ${16 + gy}v${t * k + 4}M200 ${16 + gy}v${t * k + 4}" stroke="#5b6570" stroke-dasharray="2 2"/>`;
-  // bottom and top seen from the side (front lip on the right)
-  const Y = 92, bx = 50; s += txt(0, Y, "Bottom groove, from the side") + txt(304, Y, "Top, under a holder", "end");
-  const yb = Y + 10, floorY = yb + 40, solidB = (5 - bg) * k; // floor at floorY, cage bottom 5 mm lower
-  s += rect(bx - 30, floorY, 30, 40, pla) + rect(bx, floorY + bg * k, ry, solidB, pla) + rect(bx + ry, floorY, ly, 40, pla);
-  s += rect(bx + (ry - t * k) / 2, yb, t * k, 40 + bg * k, gla, 'opacity=".75"');
-  const tx = 215, topY = yb + 28, gap = (r.h - h) * k; // cage top at topY
-  s += rect(tx - 30, topY, 30, 40, pla) + rect(tx - 30, topY - 12, 30 + ry + 4, 12, "#2e6fd0");
-  s += rect(tx + (ry - t * k) / 2, topY + gap, t * k, 52 - gap, gla, 'opacity=".75"');
-  $("draw").innerHTML = s;
+  const rect = (x, y, a, b, c, e = "") => a > 0 && b > 0 ? `<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="${c}" ${e}/>` : "", txt = (x, y, m, a = "start") => `<text x="${x}" y="${y}" font-size="12" fill="#2f474a" text-anchor="${a}">${m}</text>`;
+  const pla = "#c3cfca", gla = "#4fa9b8", ly = P.lip * k, ry = r.t * k, by = 14, gy = ly + (ry - t * k) / 2;
+  const wall = (X, flip) => { const m = (a, b) => flip ? X + 104 - a - b : X + a, solid = (5 - sg) * k; s += rect(m(0, 40), 18, 40, ly, pla) + rect(m(0, solid), 18, solid, ly + ry + by, pla) + rect(m(solid, 40 - solid), 18 + ly + ry, 40 - solid, by, pla); };
+  s += txt(0, 11, "Left groove, from above") + txt(304, 11, "Right groove", "end"); wall(0, false); wall(200, true);
+  const x0 = (5 - sg) * k; s += rect(x0, 18 + gy, 104 - x0, t * k, gla, 'opacity=".8"'); const xr = 304 - (5 - sg) * k - Math.max(-1.5, r.w - w) * k; s += rect(200, 18 + gy, xr - 200, t * k, gla, 'opacity=".8"');
+  s += `<path d="M104 ${16 + gy}v${t * k + 4}M200 ${16 + gy}v${t * k + 4}" stroke="#2f474a" stroke-dasharray="2 2"/>`;
+  const Y = 92, bx = 50, yb = Y + 10, fy = yb + 40; s += txt(0, Y, "Bottom groove, from the side") + txt(304, Y, "Top, under a holder", "end");
+  s += rect(bx - 30, fy, 30, 40, pla) + rect(bx, fy + bg * k, ry, (5 - bg) * k, pla) + rect(bx + ry, fy, ly, 40, pla) + rect(bx + (ry - t * k) / 2, yb, t * k, 40 + bg * k, gla, 'opacity=".8"');
+  const tx = 215, ty = yb + 28, gap = (r.h - h) * k; s += rect(tx - 30, ty, 30, 40, pla) + rect(tx - 30, ty - 12, 34 + ry, 12, "#1f62cf") + rect(tx + (ry - t * k) / 2, ty + gap, t * k, 52 - gap, gla, 'opacity=".8"'); $("draw").innerHTML = s;
 }
-const ids = {gw: ["g", "w"], gh: ["g", "h"], gt: ["g", "t"], rw: ["r", "w"], rh: ["r", "h"], rt: ["r", "t"]};
-function fields() { for (const i in ids) $(i).value = f1(S[ids[i][0]][ids[i][1]]); }
+const ids = {gw: ["g", "w"], gh: ["g", "h"], gt: ["g", "t"], rw: ["r", "w"], rh: ["r", "h"], rt: ["r", "t"]}, fields = () => { for (const i in ids) $(i).value = f1(S[ids[i][0]][ids[i][1]]); };
 for (const i in ids) $(i).addEventListener("input", e => { const v = parseFloat(e.target.value), [a, b] = ids[i]; if (v > 0 && v < 200) { S[a][b] = v; fit(); layout(); } });
-$("suggest").onclick = () => { const d = v => Math.floor(v * 2 + 1e-6) / 2; S.g.w = d(S.r.w - .5); S.g.h = d(S.r.h - 1); S.g.t = P.glassT; fields(); fit(); layout(); };
-$("resetg").onclick = () => { S.g = {w: P.glassW, h: P.glassH, t: P.glassT}; S.r = {w: P.routeW, h: P.routeH, t: P.routeT}; fields(); fit(); layout(); };
+$("suggest").onclick = () => { const d = v => Math.floor(v * 2 + 1e-6) / 2; S.g = {w: d(S.r.w - .5), h: d(S.r.h - 1), t: P.glassT}; fields(); fit(); layout(); };
+const drawn = () => { S.g = {w: P.glassW, h: P.glassH, t: P.glassT}; S.r = {w: P.routeW, h: P.routeH, t: P.routeT}; fields(); fit(); layout(); }; $("resetg").onclick = drawn;
 
-/* ---------- controls ---------- */
-function labels() { $("exv").textContent = S.ex + "%"; $("glv").textContent = S.gl + " mm"; $("lov").textContent = S.lo ? (S.lo < 45 ? "lifting" : "pulling out") : "in place"; }
-function mode(m) {
-  S.mode = m; S.ex = S.gl = S.lo = 0; ["ex", "gl", "lo"].forEach(i => $(i).value = 0); clearMeasure();
-  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
-  document.querySelectorAll("[data-in]").forEach(e => e.hidden = !e.dataset.in.split(" ").includes(m));
-  S.cut = m === "glass" ? "z" : ""; if (m === "glass") S.cp.z = 460;
-  labels(); setLens(false); cut(); view("iso");
-  if (m === "glass") { ctl.target.set(-44, 20, 44); cam.position.set(-22, 75, 150); ctl.update(); redraw(); }
+/* ---------- tabs and controls ---------- */
+function labels() { ["ex", "gl", "lo"].forEach(i => { $(i).value = T[i]; fill($(i)); }); $("exv").textContent = T.ex + "%"; $("glv").textContent = T.gl + " mm"; $("lov").textContent = T.lo ? (T.lo < 45 ? "lifting" : "pulling out") : "in place"; }
+function look(m) {
+  clearMeasure(); swap(m, () => { all("#modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m)); all("[data-rig]").forEach(e => e.hidden = m === "cage"); setParts({}, true); S.cut = S.tab === "glass" ? "z" : ""; if (S.tab === "glass") S.cp.z = 460; labels(); lensOn(false); cut();
+    S.tab === "glass" ? flyTo(V3(-46, 17, 44), 24, [.2, .5, .95]) : view("iso"); });
 }
-document.querySelectorAll("#modes button").forEach(b => b.onclick = () => mode(b.dataset.m));
-document.querySelectorAll("#views button").forEach(b => b.onclick = () => b.dataset.v === "lens" ? (S.lens ? view("iso") : (clearMeasure(), setLens(true))) : view(b.dataset.v));
-document.querySelectorAll("#cuts button").forEach(b => b.onclick = () => { S.cut = b.dataset.c; cut(); });
-$("cp").oninput = e => { S.cp[S.cut] = +e.target.value; cut(); };
-["ex", "gl", "lo"].forEach(i => $(i).oninput = e => { S[i] = +e.target.value; clearMeasure(); labels(); layout(); });
-$("ex").onchange = () => { if (S.mode === "cage" && !S.lens) view("iso"); };
-$("which").onchange = e => { S.which = +e.target.value; layout(); };
-for (const [k, n] of [["cage", "Cage"], ["found", "Foundation"], ["glass", "Glass"], ["tops", "Holders and caps"], ["feed", "Feeders"], ["plug", "Feeder plugs"], ["stand", "Stand"]]) {
-  const l = document.createElement("label"); if (k === "stand") l.dataset.in = "rig system";
-  const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!S.show[k]; c.dataset.show = k;
-  c.onchange = () => { S.show[k] = c.checked ? 1 : 0; clearMeasure(); layout(); }; l.append(c, n); $("shows").append(l);
+function tab(t, first) {
+  if (S.tab === "glass" && t !== "glass") drawn(); S.tab = t; all("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === t)); document.body.classList.toggle("tools", t !== "tour"); measure(false);
+  $("tour").hidden = t !== "tour"; $("tools").hidden = $("views").hidden = t === "tour"; $("bees").hidden = t === "glass"; all("[data-in]").forEach(e => e.hidden = e.dataset.in !== t); $("tools").scrollTop = 0;
+  if (t === "tour") stop(first || 0, true); else { pins(null); S.paths = false; pathBox.checked = false; history.replaceState(null, "", "#" + t); look(t === "glass" ? "cage" : "rig"); }
 }
+all("#tabs button").forEach(b => b.onclick = () => tab(b.dataset.t)); all("#modes button").forEach(b => b.onclick = () => look(b.dataset.m));
+all("#views button").forEach(b => b.onclick = () => { if (b.dataset.v !== "lens") return view(b.dataset.v); clearMeasure(); if (S.lens) view("iso"); else lensOn(true); });
+all("#cuts button").forEach(b => b.onclick = () => { S.cut = b.dataset.c; cut(); }); $("cp").oninput = e => { S.cp[S.cut] = +e.target.value; cut(); };
+["ex", "gl", "lo"].forEach(i => $(i).oninput = e => { T[i] = +e.target.value; clearMeasure(); labels(); redraw(); }); $("ex").onchange = () => { if (!S.lens) view("iso"); }; $("which").onchange = e => { S.which = +e.target.value; layout(); };
+let pathBox;
+for (const [k, n] of [["bees", "Bees"], ["paths", "Bee paths"], ["cage", "Cage"], ["found", "Comb"], ["glass", "Glass"], ["tops", "Holders, caps"], ["feed", "Feeders"], ["plug", "Feeder plugs"], ["stand", "Stand"]]) {
+  const l = document.createElement("label"), c = document.createElement("input"); if (k === "stand") l.dataset.rig = ""; c.type = "checkbox"; c.checked = !!S.show[k]; c.dataset.show = k; if (k === "paths") pathBox = c;
+  c.onchange = () => { if (k === "paths") S.paths = c.checked; else S.show[k] = c.checked ? 1 : 0; clearMeasure(); layout(); }; l.append(c, n); $("shows").append(l);
+}
+const pause = () => { $("pause").textContent = S.paused ? "Play" : "Pause"; }; $("pause").onclick = () => { S.paused = !S.paused; pause(); redraw(); }; pause();
 
 /* ---------- pointing and measuring ---------- */
-const ray = new T3.Raycaster(), ndc = new T3.Vector2(); let pts = [], marks = [], down = null;
+const ray = new T3.Raycaster(), ndc = new T3.Vector2(); let pts = [], marks = [], down = null, last = 0;
 const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
-function pick(e) {
-  const b = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2);
-  ray.setFromCamera(ndc, cam); return ray.intersectObjects(solids.filter(shown), false).find(h => !S.cut || clip.distanceToPoint(h.point) >= 0);
-}
-const dot = new T3.SphereGeometry(1, 16, 12), dotM = new T3.MeshBasicMaterial({color: 0x1f5fbf, depthTest: false}), lineM = new T3.LineBasicMaterial({color: 0x1f5fbf, depthTest: false});
+function pick(e) { const b = cv.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(ndc, cam); return ray.intersectObjects(solids.filter(shown), false).find(h => !S.cut || clip.distanceToPoint(h.point) >= 0); }
+const mDot = new T3.SphereGeometry(1, 16, 12), mDotM = new T3.MeshBasicMaterial({color: 0x1c5bbd, depthTest: false}), mLineM = new T3.LineBasicMaterial({color: 0x1c5bbd, depthTest: false});
 function clearMeasure() { marks.forEach(m => scene.remove(m)); marks = []; pts = []; $("dist").style.display = "none"; redraw(); }
+function measure(on) { S.measure = on; $("measure").setAttribute("aria-pressed", on); document.body.classList.toggle("measuring", on); if (!on) clearMeasure(); $("mtext").textContent = on ? "Click the first point." : "Turn on, then click two points. Clicks snap to a nearby corner."; }
+$("measure").onclick = () => measure(!S.measure);
 function addPoint(h) {
-  if (pts.length === 2) clearMeasure();
-  let best = h.point.clone(), bd = 14 * cam.position.distanceTo(h.point) * 2 * Math.tan(cam.fov * Math.PI / 360) / stage.clientHeight; const pos = h.object.geometry.attributes.position;
-  for (const i of [h.face.a, h.face.b, h.face.c]) { const v = new T3.Vector3().fromBufferAttribute(pos, i).applyMatrix4(h.object.matrixWorld), d = v.distanceTo(h.point); if (d < bd) { bd = d; best = v; } }
-  pts.push(best); const m = new T3.Mesh(dot, dotM); m.position.copy(best); m.renderOrder = 9; m.userData.dot = 1; scene.add(m); marks.push(m);
-  if (pts.length === 2) {
-    const l = new T3.Line(new T3.BufferGeometry().setFromPoints(pts), lineM); l.renderOrder = 9; scene.add(l); marks.push(l); const d = pts[1].clone().sub(pts[0]);
-    $("dist").textContent = d.length().toFixed(1) + " mm";
-    $("mtext").textContent = `${d.length().toFixed(2)} mm. Width ${Math.abs(d.x).toFixed(1)}, depth ${Math.abs(d.y).toFixed(1)}, height ${Math.abs(d.z).toFixed(1)}. Click again to start over.`;
-  } else $("mtext").textContent = "Now click the second point."; redraw();
+  if (pts.length === 2) clearMeasure(); let best = h.point.clone(), bd = 14 * cam.position.distanceTo(h.point) * 2 * Math.tan(cam.fov * Math.PI / 360) / stage.clientHeight; const pos = h.object.geometry.attributes.position;
+  for (const i of [h.face.a, h.face.b, h.face.c]) { const v = V3().fromBufferAttribute(pos, i).applyMatrix4(h.object.matrixWorld), d = v.distanceTo(h.point); if (d < bd) { bd = d; best = v; } }
+  pts.push(best); const m = new T3.Mesh(mDot, mDotM); m.position.copy(best); m.renderOrder = 9; m.userData.dot = 1; scene.add(m); marks.push(m);
+  if (pts.length === 2) { const l = new T3.Line(new T3.BufferGeometry().setFromPoints(pts), mLineM); l.renderOrder = 9; scene.add(l); marks.push(l); const d = pts[1].clone().sub(pts[0]); $("dist").textContent = d.length().toFixed(1) + " mm";
+    $("mtext").textContent = `${d.length().toFixed(2)} mm. Width ${Math.abs(d.x).toFixed(1)}, depth ${Math.abs(d.y).toFixed(1)}, height ${Math.abs(d.z).toFixed(1)}. Click again to start over.`; } else $("mtext").textContent = "Now click the second point."; redraw();
 }
-$("measure").onclick = () => { S.measure = !S.measure; $("measure").setAttribute("aria-pressed", S.measure); renderer.domElement.style.cursor = S.measure ? "crosshair" : ""; if (!S.measure) clearMeasure(); $("mtext").textContent = S.measure ? "Click the first point." : "Turn on, then click two points. Clicks snap to a nearby corner."; };
-const cv = renderer.domElement; let last = 0;
-cv.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; $("tip").style.display = "none"; });
+cv.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; $("tip").style.display = "none"; if (fly && !S.lens) { fly = null; ctl.enabled = true; cam.fov = FOV; cam.updateProjectionMatrix(); } });
+cv.addEventListener("wheel", () => { if (fly && !S.lens) { fly = null; cam.fov = FOV; cam.updateProjectionMatrix(); } }, {passive: true});
 cv.addEventListener("pointerup", e => { if (down && S.measure && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const h = pick(e); if (h) addPoint(h); } down = null; });
-cv.addEventListener("pointermove", e => {
-  if (e.buttons || performance.now() - last < 50) return; last = performance.now(); const h = pick(e), t = $("tip"), b = stage.getBoundingClientRect();
-  if (!h) { t.style.display = "none"; return; }
-  t.textContent = LOOK[h.object.userData.kind][2]; t.style.display = "block"; const x = e.clientX - b.left + 14; t.style.left = Math.min(x, b.width - t.offsetWidth - 6) + "px"; t.style.top = e.clientY - b.top + 14 + "px";
-});
-cv.addEventListener("pointerleave", () => $("tip").style.display = "none");
+cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch" || performance.now() - last < 60) return; last = performance.now(); const h = pick(e), t = $("tip"); if (!h || fly) { t.style.display = "none"; return; }
+  t.textContent = LOOK[h.object.userData.kind][2]; t.style.display = "block"; t.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - t.offsetWidth - 8)}px,${e.clientY + 16}px)`; });
+cv.addEventListener("pointerleave", () => $("tip").style.display = "none"); ctl.addEventListener("change", redraw);
 
-/* ---------- drawing loop (only when something changed) ---------- */
-ctl.addEventListener("change", redraw);
-new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); lensFrame(); redraw(); }).observe(stage);
-function tick() {
-  requestAnimationFrame(tick); if (!dirty) return; dirty = false;
-  for (const m of marks) if (m.userData.dot) m.scale.setScalar(cam.position.distanceTo(m.position) * .004);
-  renderer.render(scene, cam);
-  if (pts.length === 2) { const c = pts[0].clone().add(pts[1]).multiplyScalar(.5).project(cam), l = $("dist"); l.style.display = "block"; l.style.left = (c.x + 1) / 2 * stage.clientWidth + "px"; l.style.top = (1 - c.y) / 2 * stage.clientHeight + "px"; }
+/* ---------- loop ---------- */
+let ready = false, prev = performance.now();
+function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h); cam.aspect = w / h; cam.setViewOffset(w, h, -leftW() / 2, 0, w, h); cam.updateProjectionMatrix(); if (ready) { if (S.lens) placeLens(true); else if (S.tab === "tour" && !single()) flyTo(V3(...TOUR[S.stop].c), TOUR[S.stop].r, TOUR[S.stop].d, 1); } redraw(); }
+new ResizeObserver(size).observe(stage);
+function tick(now) {
+  requestAnimationFrame(tick); const dt = Math.min(.05, Math.max(0, (now - prev) / 1000)); prev = now; let moved = false;
+  if (intro < 3) { intro += dt; moved = true; }
+  for (const k in T) if (A[k] !== T[k]) { const slow = S.tab === "tour" ? (k === "lo" ? 1.7 : 2.6) : 11; A[k] += (T[k] - A[k]) * (calm ? 1 : 1 - Math.exp(-slow * dt)); if (Math.abs(A[k] - T[k]) < .05) A[k] = T[k]; moved = true; }
+  if (moved) layout(); stepFly(dt); if (!fly && ctl.enabled) ctl.update();
+  if (!S.paused) for (const c of cages) if (c.visible && c.userData.bees.g.visible) { c.userData.bees.step(dt); c.userData.bees.write(); dirty = true; } if (S.paused && S.paths) for (const c of cages) c.userData.bees.write();
+  if (!dirty) return; dirty = false; for (const m of marks) if (m.userData.dot) m.scale.setScalar(cam.position.distanceTo(m.position) * .0045);
+  if (shade) { renderer.shadowMap.needsUpdate = true; shade = false; } renderer.render(scene, cam); if (pinned.length) drawPins();
+  if (pts.length === 2) { const c = pts[0].clone().add(pts[1]).multiplyScalar(.5).project(cam), l = $("dist"); l.style.display = "block"; l.style.transform = `translate(${(c.x + 1) / 2 * stage.clientWidth}px,${(1 - c.y) / 2 * stage.clientHeight}px) translate(-50%,-140%)`; }
 }
-{ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-fields(); fit(); mode(location.hash.slice(1) in {rig: 1, cage: 1, glass: 1, system: 1} ? location.hash.slice(1) : "rig"); tick();
+cam.position.set(-700, 900, 420); ctl.target.set(0, 0, 110); size(); fields(); fit();
+{ const h = location.hash.slice(1); h === "explore" || h === "glass" ? tab(h, 0) : tab("tour", Math.max(0, Math.min(TOUR.length, +h || 1) - 1)); } stepFly(9); ready = true; requestAnimationFrame(tick);
 </script>
 </body>
 </html>

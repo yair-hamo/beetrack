@@ -1,9 +1,10 @@
-"""Interactive 3D page of the rig, made straight from the cages.py geometry.
+"""The rig's website (https://yair-hamo.github.io/beetrack/), made straight from the cages.py geometry.
 
-    python hardware/cages/viewer.py        # writes hardware/viewer.html
+    python hardware/cages/viewer.py        # writes docs/index.html, which GitHub Pages serves
 
 One self-contained file: open it with a double click, no internet or server needed. The page itself is
-viewer/template.html; viewer/three.bundle.js is three.js r170 (MIT, see three.LICENSE) as one classic script.
+viewer/template.html; viewer/three.bundle.js is three.js r170 (MIT, see three.LICENSE) as one classic script and
+the font is Familjen Grotesk (OFL). The bees in it are a simple animation, not recorded data.
 Run this again after any change in cages.py.
 """
 import base64
@@ -18,7 +19,7 @@ sys.path.insert(0, str(HERE))
 import cages as C  # noqa: E402
 import render as R  # noqa: E402
 
-OUT = HERE.parent / "viewer.html"
+OUT = HERE.parents[1] / "docs" / "index.html"
 
 
 def pack(m):
@@ -49,6 +50,8 @@ def build():
 
 if __name__ == "__main__":
     html = (HERE / "viewer" / "template.html").read_text()
+    font = (HERE / "viewer" / "familjen-grotesk.woff2").read_bytes()
+    html = html.replace("/*FONT*/", base64.b64encode(font).decode())
     html = html.replace("/*THREE*/", (HERE / "viewer" / "three.bundle.js").read_text())
     html = html.replace("/*DATA*/", json.dumps(build(), separators=(",", ":")))
     OUT.write_text(html)

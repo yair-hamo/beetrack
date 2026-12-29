@@ -22,6 +22,12 @@ and measure their visits to the queen cell, from an ordinary video. No GPU, no t
 
 </div>
 
+## See the recording rig in 3D
+
+<a href="https://yair-hamo.github.io/beetrack/"><img src="docs/assets/rig-3d.jpg" width="780" alt="The recording rig: four cages with marked bees in one stand"></a>
+
+**[Explore the rig](https://yair-hamo.github.io/beetrack/)**: a short guided tour of the four-cage recording rig, then take it apart yourself.
+
 ## Download for Windows
 
 **[⬇ Download the latest version](https://github.com/yair-hamo/beetrack/releases/latest)**: run `beetrack-setup-….exe`, then open **beetrack** from the Start menu.

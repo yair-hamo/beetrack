@@ -8,8 +8,8 @@ stand, two rows so a single camera can film all four at once. This folder covers
 - **Fit check:** [`cages/check/`](cages/check/): every part assembled together and tested (see below).
 - **What to buy:** [SHOPPING_LIST.md](SHOPPING_LIST.md).
 - **Pictures:** [`images/`](images/), below.
-- **3D page:** [`viewer.html`](viewer.html). Download it and double-click (GitHub only shows its code). Turn the rig,
-  pull it apart, take a cage out, cut it open, measure it, see what the camera sees, and test a glass size.
+- **Website:** [yair-hamo.github.io/beetrack](https://yair-hamo.github.io/beetrack/): the rig in 3D, with a guided tour. Turn it, pull it
+  apart, take a cage out, cut it open, measure it, see what the camera sees, and test a glass size.
 
 | The rig | Exploded |
 |---|---|
@@ -33,12 +33,11 @@ other two holes; the three clear feeder tubes behind it hold candy, water and su
 ```
 hardware/
 ├── README.md, SHOPPING_LIST.md
-├── viewer.html      the rig in 3D, works offline (made by cages/viewer.py)
 ├── images/          pictures of the rig (*.jpg illustrations; cad/*.png exact renders)
 ├── cages/
 │   ├── cages.py     all the parts + the fit check   (python hardware/cages/cages.py check)
 │   ├── render.py    the CAD pictures in images/cad/ (python hardware/cages/render.py)
-│   ├── viewer.py    makes ../viewer.html from the CAD   (python hardware/cages/viewer.py); page: viewer/
+│   ├── viewer.py    makes the website, docs/index.html  (python hardware/cages/viewer.py); page: viewer/
 │   ├── stl/         what to print
 │   └── check/       fit-check report, pictures and the whole assembly (STL / GLB)
 └── local/           your own working files (Bambu projects, PDFs, orders): git-ignored, never published
@@ -50,7 +49,7 @@ hardware/
 |---|---|
 | Outside | **110 × 100 × 27 mm** (width × height × depth) |
 | Room for the bees | 100 × 90 mm, **15 mm deep** from the cell tops to the glass (18 mm from the back wall) |
-| Glass to order | **104.5 × 96 × 2 mm**, cut **+0 / −0.5 mm**, 4 + spares (not printed). Measure a printed cage first: 105 mm between the groove bottoms, 97.5 mm from the bottom groove to the cage top, 3 mm groove. Type what you measure into the [3D page](viewer.html), "Glass size" |
+| Glass to order | **104.5 × 96 × 2 mm**, cut **+0 / −0.5 mm**, 4 + spares (not printed). Measure a printed cage first: 105 mm between the groove bottoms, 97.5 mm from the bottom groove to the cage top, 3 mm groove. Type what you measure into the [website](https://yair-hamo.github.io/beetrack/#glass), "Glass size" |
 | Glass route | **3 mm** wide, like the cages already in use: 2 mm glass + 1 mm play |
 
 - **White PETG body**, printed back-wall-down, no supports.
