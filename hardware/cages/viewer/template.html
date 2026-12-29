@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bee cage rig in 3D</title>
+<style>
+:root{--ink:#20262e;--soft:#5b6570;--line:#d5dade;--panel:#fafbfb;--blue:#1f5fbf;--ok:#1d7a46;--warn:#9a5b00;--bad:#b3261e;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-columns:340px minmax(0,1fr);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#e6eaec}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:17px;margin:0 0 12px}
+section{border-top:1px solid var(--line);padding:14px 0 12px}
+h2{font-size:14px;margin:0 0 8px}
+p{margin:6px 0;color:var(--soft)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:var(--ink);background:#fff;border:1px solid #bcc4ca;border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--blue)}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+label.s{display:block;margin:10px 0 2px}
+label.s span{float:right;color:var(--soft);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--blue);margin:2px 0}
+select{font:inherit;width:100%;padding:5px;border:1px solid #bcc4ca;border-radius:6px;background:#fff;color:var(--ink)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.checks label{display:flex;gap:6px;align-items:center}
+.nums{display:grid;grid-template-columns:1fr 78px 78px;gap:6px 8px;align-items:center}
+.nums b{font-weight:600;font-size:12.5px;color:var(--soft);text-align:right}
+.nums input{font:inherit;width:100%;padding:5px 6px;border:1px solid #bcc4ca;border-radius:6px;text-align:right;color:var(--ink);background:#fff}
+ul.v{list-style:none;margin:10px 0 0;padding:0}
+ul.v li{padding:7px 0;border-top:1px solid var(--line)}
+ul.v b{display:block}
+.ok b{color:var(--ok)}.warn b{color:var(--warn)}.bad b{color:var(--bad)}
+#verdict{font-weight:600;font-size:15px;margin:12px 0 4px}
+#draw{width:100%;height:auto;display:block;margin-top:6px}
+main{position:relative;min-width:0;min-height:0;overflow:hidden}
+canvas{display:block;position:absolute;inset:0;touch-action:none}
+#tip,#dist{position:absolute;pointer-events:none;background:#20262e;color:#fff;border-radius:5px;padding:4px 8px;font-size:13px;white-space:nowrap;display:none}
+#dist{background:var(--blue);transform:translate(-50%,-140%)}
+#views{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;left:12px}
+#frame{position:absolute;border:2px solid #fff;box-shadow:0 0 0 4000px rgba(25,30,36,.6);display:none;pointer-events:none}
+#hint{position:absolute;left:12px;bottom:10px;color:#48525c;font-size:13px;pointer-events:none;max-width:70%}
+[hidden]{display:none!important}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:52vh minmax(0,1fr)}main{order:-1}aside{border-right:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Bee cage rig</h1>
+  <div class="seg" id="modes">
+    <button data-m="rig">Stand + cages</button><button data-m="cage">One cage</button>
+    <button data-m="glass">Glass size</button><button data-m="system">With camera</button>
+  </div>
+
+  <section data-in="glass">
+    <h2>Will the glass fit?</h2>
+    <div class="nums">
+      <span></span><b>Glass</b><b>Printed cage</b>
+      <label for="gw">Width (mm)</label><input id="gw" type="number" step="0.5"><input id="rw" type="number" step="0.1" aria-label="Measured width between the groove bottoms">
+      <label for="gh">Height (mm)</label><input id="gh" type="number" step="0.5"><input id="rh" type="number" step="0.1" aria-label="Measured height from the groove bottom to the cage top">
+      <label for="gt">Thickness (mm)</label><input id="gt" type="number" step="0.1"><input id="rt" type="number" step="0.1" aria-label="Measured groove thickness">
+    </div>
+    <p>"Printed cage" starts with the sizes in the drawing. Replace them with what your caliper says.</p>
+    <div class="row"><button id="suggest">Suggest a size</button><button id="resetg">Back to the drawing</button></div>
+    <div id="verdict" role="status"></div>
+    <svg id="draw" viewBox="0 0 304 186" role="img" aria-label="Glass in its grooves, drawn to scale"></svg>
+    <ul class="v" id="why"></ul>
+  </section>
+
+  <section>
+    <h2>Move the parts</h2>
+    <div data-in="rig cage system"><label class="s" for="ex">Pull apart <span id="exv"></span></label><input id="ex" type="range" min="0" max="100" value="0"></div>
+    <label class="s" for="gl">Slide the glass up <span id="glv"></span></label><input id="gl" type="range" min="0" max="110" value="0">
+    <div data-in="rig system">
+      <label class="s" for="lo">Take a cage out <span id="lov"></span></label><input id="lo" type="range" min="0" max="100" value="0">
+      <select id="which" aria-label="Which cage to take out"><option value="1">Bottom left</option><option value="0">Bottom right</option><option value="3">Top left</option><option value="2">Top right</option></select>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cut it open</h2>
+    <div class="row" id="cuts"><button data-c="">Whole</button><button data-c="x">Side</button><button data-c="y">Front</button><button data-c="z">Top</button></div>
+    <div id="cutbox"><label class="s" for="cp">Cut position <span id="cpv"></span></label><input id="cp" type="range" min="0" max="1000" value="500"></div>
+  </section>
+
+  <section>
+    <h2>Show</h2>
+    <div class="checks" id="shows"></div>
+  </section>
+
+  <section>
+    <h2>Measure</h2>
+    <button id="measure" aria-pressed="false">Measure between two points</button>
+    <p id="mtext">Turn on, then click two points. Clicks snap to a nearby corner.</p>
+  </section>
+</aside>
+<main id="stage">
+  <div id="frame"></div>
+  <div id="views">
+    <button data-v="iso">Angle</button><button data-v="front">Front</button><button data-v="back">Back</button><button data-v="side">Side</button><button data-v="top">Top</button><button data-v="lens" data-in="rig system" aria-pressed="false">What the camera sees</button>
+  </div>
+  <div id="tip"></div><div id="dist"></div>
+  <div id="hint"></div>
+</main>
+<script>/*THREE*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent), P = D.p, $ = id => document.getElementById(id);
+const stage = $("stage");
+let renderer;
+try { renderer = new T3.WebGLRenderer({antialias: true}); }
+catch (e) { $("hint").textContent = "This browser can't show 3D (WebGL is off). Try Chrome or Safari."; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new T3.Scene(); scene.background = new T3.Color(0xe6eaec);
+const cam = new T3.PerspectiveCamera(30, 1, 5, 6000); cam.up.set(0, 0, 1);
+const ctl = new T3.OrbitControls(cam, renderer.domElement); ctl.enableDamping = false;
+scene.add(new T3.HemisphereLight(0xffffff, 0x9aa2aa, 1.9));
+const sun = new T3.DirectionalLight(0xffffff, 2.2); sun.position.set(-350, 500, 750); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
+Object.assign(sun.shadow.camera, {left: -650, right: 650, top: 650, bottom: -650, near: 50, far: 2200}); scene.add(sun);
+const floor = new T3.Mesh(new T3.PlaneGeometry(6000, 6000), new T3.ShadowMaterial({opacity: .16})); floor.receiveShadow = true; scene.add(floor);
+
+/* ---------- materials: solid front, flat-coloured inside, so a cut looks solid ---------- */
+const clip = new T3.Plane(new T3.Vector3(-1, 0, 0), 0);
+const LOOK = { // colour, opacity, name, show-group
+  stand: ["#6d747e", 1, "Stand", "stand"], cage: ["#f3f3ef", 1, "Cage", "cage"], found: ["#dcae52", 1, "Foundation (5 mm cells)", "found"],
+  glass: ["#a9dbe8", .17, "Glass", "glass"], cap: ["#e9e9e4", 1, "Queen-cell cap", "tops"], holder: ["#2e6fd0", 1, "Queen-cell holder", "tops"],
+  wax: ["#9a6634", 1, "Queen cell", "tops"], tube: ["#dfeaf0", .32, "Feeder tube", "feed"], tubecap: ["#dfeaf0", .5, "Feeder cap", "feed"],
+  candy: ["#edcc80", 1, "Candy", "feed"], liquid: ["#b7dcf0", .55, "Water / sugar water", "feed"], plug: ["#e9e9e4", 1, "Feeder plug", "plug"],
+  alu: ["#bcc2c8", 1, "2020 aluminium rail", "sys"], camera: ["#2b2e33", 1, "Camera", "sys"], lens: ["#16171a", 1, "12 mm lens", "sys"],
+  frame: ["#42454b", 1, "Light box", "sys"], opal: ["#fffaf0", 1, "Opal light panel", "sys"], polar: ["#4c4c57", .25, "Polariser", "sys"]
+};
+const mats = {};
+for (const k in LOOK) {
+  const [c, o] = LOOK[k], tr = o < 1, col = new T3.Color(c);
+  mats[k] = {
+    front: new T3.MeshStandardMaterial({color: col, roughness: tr ? .15 : .75, metalness: k === "alu" ? .35 : 0, transparent: tr, opacity: o, depthWrite: !tr, side: tr ? T3.DoubleSide : T3.FrontSide, flatShading: true,
+      emissive: k === "opal" ? 0xfff3df : 0, emissiveIntensity: k === "opal" ? .8 : 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}),
+    back: tr ? null : new T3.MeshBasicMaterial({color: col.clone().lerp(new T3.Color(0xb5532a), .35), side: T3.BackSide}),
+    edge: new T3.LineBasicMaterial({color: k === "glass" ? 0x2f7f92 : 0x2a3038, transparent: true, opacity: tr ? .55 : .38})
+  };
+}
+const bin = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+function geom(o) {
+  const g = new T3.BufferGeometry();
+  g.setAttribute("position", new T3.BufferAttribute(new Float32Array(bin(o.v)), 3));
+  g.setIndex(new T3.BufferAttribute(new Uint32Array(bin(o.i)), 1)); g.computeVertexNormals(); g.computeBoundingBox();
+  g.userData.edges = new T3.EdgesGeometry(g, 28); return g;
+}
+const solids = [], insides = [];
+function part(kind, g) {
+  const grp = new T3.Group(), m = mats[kind], a = new T3.Mesh(g, m.front);
+  a.castShadow = LOOK[kind][1] === 1; a.receiveShadow = a.castShadow; a.userData.kind = kind; grp.add(a); solids.push(a);
+  if (m.back) { const b = new T3.Mesh(g, m.back); insides.push(b); grp.add(b); }
+  if (kind !== "wax") grp.add(new T3.LineSegments(g.userData.edges, m.edge));
+  if (LOOK[kind][1] < 1) a.renderOrder = kind === "liquid" ? 1 : kind === "glass" ? 3 : 2;
+  grp.userData.kind = kind; return grp;
+}
+const G = {}; for (const k in D.geo) G[k] = geom(D.geo[k]);
+
+/* ---------- scene ---------- */
+const stand = part("stand", G.stand); scene.add(stand);
+const sys = new T3.Group(); for (const s of D.system) sys.add(part(s.kind, geom(s))); scene.add(sys);
+const cages = P.origins.map(o => {
+  const g = new T3.Group(); g.userData = {o, items: []};
+  const put = (kind, x, y, dir) => { const p = part(kind, G[kind]); p.userData.home = [x, y]; p.userData.dir = dir; g.add(p); g.userData.items.push(p); };
+  put("cage", 0, 0, null); put("found", 0, 0, "found");
+  P.qcX.forEach((x, j) => (j === 1 ? ["holder", "wax"] : ["cap"]).forEach(k => put(k, x, P.qcY, "top")));
+  P.feedX.forEach((x, j) => { ["tube", "tubecap", j ? "liquid" : "candy"].forEach(k => put(k, x, 0, "feed")); put("plug", x, 0, "feed"); });
+  const ge = new T3.BoxGeometry(1, 1, 1); ge.userData.edges = new T3.EdgesGeometry(ge);
+  const gl = part("glass", ge); gl.userData.dir = "glass"; g.add(gl); g.userData.glass = gl; g.userData.items.push(gl);
+  scene.add(g); return g;
+});
+
+/* ---------- state ---------- */
+const S = {mode: "rig", ex: 0, gl: 0, lo: 0, which: 1, cut: "", cp: {x: 500, y: 500, z: 500}, lens: false, measure: false,
+  show: {stand: 1, cage: 1, found: 1, glass: 1, tops: 1, feed: 1, plug: 0},
+  g: {w: P.glassW, h: P.glassH, t: P.glassT}, r: {w: P.routeW, h: P.routeH, t: P.routeT}};
+const single = () => S.mode === "cage" || S.mode === "glass";
+let dirty = true; const redraw = () => { dirty = true; };
+const f1 = v => (Math.round(v * 100) / 100).toString();
+
+function layout() {
+  const one = single(), t = S.mode === "glass" ? 0 : S.ex / 100;
+  stand.visible = !one && !!S.show.stand; sys.visible = S.mode === "system" && !S.lens;
+  floor.position.z = S.mode === "system" ? P.tableZ : 0;
+  cages.forEach((c, i) => {
+    const [ox, oy, oz] = c.userData.o; c.visible = !one || i === 1;
+    let x = one ? 0 : ox, y = one ? 0 : oy, z = one ? 0 : oz;
+    const full = one || i === 1, k = full ? t : 0;
+    if (!one) {
+      z += t * (i < 2 ? 60 : 75);
+      if (i === S.which && S.lo) { const u = S.lo / 100, up = Math.min(1, u / .45), out = Math.max(0, (u - .45) / .55); z += P.lift * up; y += 150 * out; }
+    }
+    c.position.set(x, y, z);
+    const slide = (one || i === S.which) ? S.gl : 0, topLift = Math.max(50 * k, slide ? slide + 8 : 0);
+    for (const p of c.userData.items) {
+      const kd = p.userData.kind, d = p.userData.dir, h = p.userData.home || [0, 0];
+      p.visible = !!S.show[LOOK[kd][3]] && !(kd !== "plug" && LOOK[kd][3] === "feed" && S.show.plug);
+      if (d === "glass") {
+        const {w, h: gh, t: gt} = S.g; p.scale.set(w, gt, gh);
+        p.position.set(0, P.yGlass + P.routeT / 2 + 150 * k, P.zFloor - P.groove + gh / 2 + slide + 10 * k);
+      } else p.position.set(h[0], h[1] + (d === "found" ? 75 * k : d === "feed" ? -105 * k : 0), d === "top" ? topLift : 0);
+    }
+  });
+  redraw();
+}
+
+/* ---------- cut ---------- */
+const box = () => single() ? {x: [-55, 55], y: [0, 27], z: [0, 108]} : S.mode === "system" ? {x: [-150, 150], y: [-120, 565], z: [P.tableZ, 270]} : {x: [-125, 125], y: [-95, 80], z: [0, 232]};
+function cut() {
+  const a = S.cut, on = !!a; $("cutbox").hidden = !on;
+  document.querySelectorAll("#cuts button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === a));
+  if (on) {
+    const [lo, hi] = box()[a], v = lo + (hi - lo) * S.cp[a] / 1000; $("cp").value = S.cp[a];
+    clip.normal.set(a === "x" ? 1 : 0, a === "y" ? -1 : 0, a === "z" ? -1 : 0); clip.constant = a === "x" ? -v : v;
+    $("cpv").textContent = Math.round(v) + " mm";
+  }
+  for (const k in mats) for (const m of Object.values(mats[k])) if (m) m.clippingPlanes = on ? [clip] : [];
+  insides.forEach(b => b.visible = on);
+  redraw();
+}
+
+/* ---------- views ---------- */
+const VIEW = {iso: [-.52, .72, .46], front: [0, 1, .0001], back: [.0001, -1, .12], side: [-1, .0001, .08], top: [0, .02, 1]};
+function view(name) {
+  setLens(false); const b = box(), pull = single() && S.ex > 0 ? 1 : 0, y0 = b.y[0] - 150 * pull * S.ex / 100, y1 = b.y[1] + 150 * pull * S.ex / 100;
+  const c = new T3.Vector3(0, (y0 + y1) / 2, (b.z[0] + b.z[1]) / 2), dir = new T3.Vector3(...VIEW[name]).normalize();
+  const r = .5 * Math.hypot(b.x[1] - b.x[0], y1 - y0, b.z[1] - b.z[0]) * 1.06, half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.min(1, cam.aspect));
+  ctl.target.copy(c); cam.position.copy(c).addScaledVector(dir, r / Math.sin(half)); ctl.update(); redraw();
+}
+const LENS = {f: 12, sw: 2448 * .00345, sh: 2048 * .00345};
+function setLens(on) {
+  S.lens = on; const b = document.querySelector("[data-v=lens]"); b.setAttribute("aria-pressed", on); ctl.enabled = !on; $("frame").style.display = on ? "block" : "none";
+  if (!on) { cam.fov = 30; cam.updateProjectionMatrix(); }
+  layout(); lensFrame(); hint();
+}
+function lensFrame() {
+  if (!S.lens) return; const w = stage.clientWidth, h = stage.clientHeight, asp = LENS.sw / LENS.sh, fh = Math.min(h - 110, (w - 32) / asp), fw = fh * asp;
+  Object.assign($("frame").style, {width: fw + "px", height: fh + "px", left: (w - fw) / 2 + "px", top: (h - fh) / 2 + "px"});
+  cam.fov = 2 * Math.atan(LENS.sh / 2 / LENS.f * h / fh) * 180 / Math.PI; cam.updateProjectionMatrix();
+  ctl.target.set(0, 0, P.axisZ); cam.position.set(0, P.glassFrontY + P.camDist, P.axisZ); cam.lookAt(0, 0, P.axisZ); redraw();
+}
+function hint() {
+  const px = d => (LENS.f / d / .00345).toFixed(1);
+  $("hint").style.color = S.lens ? "#fff" : "";
+  $("hint").textContent = S.lens ? `White frame = the picture from the 12 mm lens, ${P.camDist / 10} cm from the glass. Bottom row ${px(P.camDist)} px per mm, top row ${px(P.camDist + P.rowStep)}.`
+    : "Drag to turn, scroll to zoom, right-drag to move. Point at a part to see its name.";
+}
+
+/* ---------- glass fit ---------- */
+function fit() {
+  const {w, h, t} = S.g, r = S.r, cutTol = .5, out = [], add = (s, a, b) => out.push([s, a, b]);
+  const lvl = (v, ok, warn) => v >= ok - 1e-6 ? "ok" : v >= warn - 1e-6 ? "warn" : "bad";
+  const side = r.w - w, sg = (r.w - P.inW) / 2, grip = w - P.inW - sg, gripS = grip - cutTol;
+  if (side < -1e-6) add("bad", `Too wide by ${f1(-side)} mm`, "It can't enter the side grooves.");
+  else {
+    add(lvl(side, .5, .2), `Side play: ${f1(side)} mm in total`, side < .5 ? "Tight. A slightly large cut would jam." : "Slides in freely.");
+    add(lvl(gripS, .5, 0), gripS < 0 ? "Can slip out of a side groove" : `Side hold: at least ${f1(gripS)} mm`, `Pushed fully to one side, the other edge stays ${f1(Math.max(0, grip))} mm in its groove, or ${f1(Math.max(0, gripS))} mm if the glass is cut 0.5 mm small.`);
+  }
+  const gap = r.h - h, keep = h - (P.cageH - P.zFloor), keepS = keep - cutTol;
+  if (gap < -1e-6) add("bad", `Too tall by ${f1(-gap)} mm`, "It stands above the cage, so the holders can't sit flat.");
+  else {
+    add(lvl(gap, .5, .2), `Top: ${f1(gap)} mm below the cage top`, gap < .5 ? "Tight. A slightly large cut would lift the holders." : "The holders and caps sit flat.");
+    add(keepS >= 0 ? "ok" : "warn", keepS >= 0 ? `Bottom hold: at least ${f1(keepS)} mm` : "Bottom edge can lift out of its groove", keepS >= 0 ? "Even pushed up against the holders, it stays in the bottom groove." : "It sits well at rest. Pushed all the way up while you handle the cage, it can clear the bottom groove.");
+  }
+  const th = r.t - t;
+  add(lvl(th, .5, .2), th < 0 ? `Too thick by ${f1(-th)} mm` : `Thickness play: ${f1(th)} mm`, th < .5 ? "Tight. Check for sagged plastic under the front lip." : "Slides in freely.");
+  const worst = out.some(o => o[0] === "bad") ? "bad" : out.some(o => o[0] === "warn") ? "warn" : "ok";
+  const v = $("verdict"); v.style.color = `var(--${worst})`;
+  v.textContent = `${f1(w)} × ${f1(h)} × ${f1(t)} mm: ` + {ok: "fits", warn: "works, but look below", bad: "don't order this"}[worst];
+  $("why").innerHTML = out.map(([s, a, b]) => `<li class="${s}"><b>${a}</b>${b}</li>`).join("");
+  mats.glass.front.color.set(worst === "bad" ? "#e08a80" : LOOK.glass[0]); draw();
+}
+function draw() { // two real-scale sections, 8 px per mm, glass pushed to the left / standing on the bottom
+  const k = 8, {w, h, t} = S.g, r = S.r, sg = (r.w - P.inW) / 2, bg = r.h - (P.cageH - P.zFloor); let s = "";
+  const rect = (x, y, a, b, c, e = "") => a > 0 && b > 0 ? `<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="${c}" ${e}/>` : "";
+  const txt = (x, y, m, a = "start") => `<text x="${x}" y="${y}" font-size="11" fill="#5b6570" text-anchor="${a}">${m}</text>`;
+  const pla = "#c9ced2", gla = "#5fb3c6", ly = P.lip * k, ry = r.t * k, by = 14, gy = ly + (ry - t * k) / 2;
+  // side grooves seen from above: lip in front (top of drawing)
+  const wall = (X, flip) => { const m = (a, b) => flip ? X + 104 - a - b : X + a, solid = (5 - sg) * k; // wall 5 mm, then room
+    s += rect(m(0, 40), 18, 40, ly, pla) + rect(m(0, solid), 18, solid, ly + ry + by, pla) + rect(m(solid, 40 - solid), 18 + ly + ry, 40 - solid, by, pla); return m; };
+  s += txt(0, 11, "Left groove, from above") + txt(304, 11, "Right groove", "end");
+  wall(0, false); wall(200, true);
+  const x0 = (5 - sg) * k; s += rect(x0, 18 + gy, 104 - x0, t * k, gla, 'opacity=".75"');
+  const endGap = Math.max(-1.5, r.w - w) * k, xr = 304 - (5 - sg) * k - endGap; s += rect(200, 18 + gy, xr - 200, t * k, gla, 'opacity=".75"');
+  s += `<path d="M104 ${16 + gy}v${t * k + 4}M200 ${16 + gy}v${t * k + 4}" stroke="#5b6570" stroke-dasharray="2 2"/>`;
+  // bottom and top seen from the side (front lip on the right)
+  const Y = 92, bx = 50; s += txt(0, Y, "Bottom groove, from the side") + txt(304, Y, "Top, under a holder", "end");
+  const yb = Y + 10, floorY = yb + 40, solidB = (5 - bg) * k; // floor at floorY, cage bottom 5 mm lower
+  s += rect(bx - 30, floorY, 30, 40, pla) + rect(bx, floorY + bg * k, ry, solidB, pla) + rect(bx + ry, floorY, ly, 40, pla);
+  s += rect(bx + (ry - t * k) / 2, yb, t * k, 40 + bg * k, gla, 'opacity=".75"');
+  const tx = 215, topY = yb + 28, gap = (r.h - h) * k; // cage top at topY
+  s += rect(tx - 30, topY, 30, 40, pla) + rect(tx - 30, topY - 12, 30 + ry + 4, 12, "#2e6fd0");
+  s += rect(tx + (ry - t * k) / 2, topY + gap, t * k, 52 - gap, gla, 'opacity=".75"');
+  $("draw").innerHTML = s;
+}
+const ids = {gw: ["g", "w"], gh: ["g", "h"], gt: ["g", "t"], rw: ["r", "w"], rh: ["r", "h"], rt: ["r", "t"]};
+function fields() { for (const i in ids) $(i).value = f1(S[ids[i][0]][ids[i][1]]); }
+for (const i in ids) $(i).addEventListener("input", e => { const v = parseFloat(e.target.value), [a, b] = ids[i]; if (v > 0 && v < 200) { S[a][b] = v; fit(); layout(); } });
+$("suggest").onclick = () => { const d = v => Math.floor(v * 2 + 1e-6) / 2; S.g.w = d(S.r.w - .5); S.g.h = d(S.r.h - 1); S.g.t = P.glassT; fields(); fit(); layout(); };
+$("resetg").onclick = () => { S.g = {w: P.glassW, h: P.glassH, t: P.glassT}; S.r = {w: P.routeW, h: P.routeH, t: P.routeT}; fields(); fit(); layout(); };
+
+/* ---------- controls ---------- */
+function labels() { $("exv").textContent = S.ex + "%"; $("glv").textContent = S.gl + " mm"; $("lov").textContent = S.lo ? (S.lo < 45 ? "lifting" : "pulling out") : "in place"; }
+function mode(m) {
+  S.mode = m; S.ex = S.gl = S.lo = 0; ["ex", "gl", "lo"].forEach(i => $(i).value = 0); clearMeasure();
+  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
+  document.querySelectorAll("[data-in]").forEach(e => e.hidden = !e.dataset.in.split(" ").includes(m));
+  S.cut = m === "glass" ? "z" : ""; if (m === "glass") S.cp.z = 460;
+  labels(); setLens(false); cut(); view("iso");
+  if (m === "glass") { ctl.target.set(-44, 20, 44); cam.position.set(-22, 75, 150); ctl.update(); redraw(); }
+}
+document.querySelectorAll("#modes button").forEach(b => b.onclick = () => mode(b.dataset.m));
+document.querySelectorAll("#views button").forEach(b => b.onclick = () => b.dataset.v === "lens" ? (S.lens ? view("iso") : (clearMeasure(), setLens(true))) : view(b.dataset.v));
+document.querySelectorAll("#cuts button").forEach(b => b.onclick = () => { S.cut = b.dataset.c; cut(); });
+$("cp").oninput = e => { S.cp[S.cut] = +e.target.value; cut(); };
+["ex", "gl", "lo"].forEach(i => $(i).oninput = e => { S[i] = +e.target.value; clearMeasure(); labels(); layout(); });
+$("ex").onchange = () => { if (S.mode === "cage" && !S.lens) view("iso"); };
+$("which").onchange = e => { S.which = +e.target.value; layout(); };
+for (const [k, n] of [["cage", "Cage"], ["found", "Foundation"], ["glass", "Glass"], ["tops", "Holders and caps"], ["feed", "Feeders"], ["plug", "Feeder plugs"], ["stand", "Stand"]]) {
+  const l = document.createElement("label"); if (k === "stand") l.dataset.in = "rig system";
+  const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!S.show[k]; c.dataset.show = k;
+  c.onchange = () => { S.show[k] = c.checked ? 1 : 0; clearMeasure(); layout(); }; l.append(c, n); $("shows").append(l);
+}
+
+/* ---------- pointing and measuring ---------- */
+const ray = new T3.Raycaster(), ndc = new T3.Vector2(); let pts = [], marks = [], down = null;
+const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function pick(e) {
+  const b = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2);
+  ray.setFromCamera(ndc, cam); return ray.intersectObjects(solids.filter(shown), false).find(h => !S.cut || clip.distanceToPoint(h.point) >= 0);
+}
+const dot = new T3.SphereGeometry(1, 16, 12), dotM = new T3.MeshBasicMaterial({color: 0x1f5fbf, depthTest: false}), lineM = new T3.LineBasicMaterial({color: 0x1f5fbf, depthTest: false});
+function clearMeasure() { marks.forEach(m => scene.remove(m)); marks = []; pts = []; $("dist").style.display = "none"; redraw(); }
+function addPoint(h) {
+  if (pts.length === 2) clearMeasure();
+  let best = h.point.clone(), bd = 14 * cam.position.distanceTo(h.point) * 2 * Math.tan(cam.fov * Math.PI / 360) / stage.clientHeight; const pos = h.object.geometry.attributes.position;
+  for (const i of [h.face.a, h.face.b, h.face.c]) { const v = new T3.Vector3().fromBufferAttribute(pos, i).applyMatrix4(h.object.matrixWorld), d = v.distanceTo(h.point); if (d < bd) { bd = d; best = v; } }
+  pts.push(best); const m = new T3.Mesh(dot, dotM); m.position.copy(best); m.renderOrder = 9; m.userData.dot = 1; scene.add(m); marks.push(m);
+  if (pts.length === 2) {
+    const l = new T3.Line(new T3.BufferGeometry().setFromPoints(pts), lineM); l.renderOrder = 9; scene.add(l); marks.push(l); const d = pts[1].clone().sub(pts[0]);
+    $("dist").textContent = d.length().toFixed(1) + " mm";
+    $("mtext").textContent = `${d.length().toFixed(2)} mm. Width ${Math.abs(d.x).toFixed(1)}, depth ${Math.abs(d.y).toFixed(1)}, height ${Math.abs(d.z).toFixed(1)}. Click again to start over.`;
+  } else $("mtext").textContent = "Now click the second point."; redraw();
+}
+$("measure").onclick = () => { S.measure = !S.measure; $("measure").setAttribute("aria-pressed", S.measure); renderer.domElement.style.cursor = S.measure ? "crosshair" : ""; if (!S.measure) clearMeasure(); $("mtext").textContent = S.measure ? "Click the first point." : "Turn on, then click two points. Clicks snap to a nearby corner."; };
+const cv = renderer.domElement; let last = 0;
+cv.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; $("tip").style.display = "none"; });
+cv.addEventListener("pointerup", e => { if (down && S.measure && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const h = pick(e); if (h) addPoint(h); } down = null; });
+cv.addEventListener("pointermove", e => {
+  if (e.buttons || performance.now() - last < 50) return; last = performance.now(); const h = pick(e), t = $("tip"), b = stage.getBoundingClientRect();
+  if (!h) { t.style.display = "none"; return; }
+  t.textContent = LOOK[h.object.userData.kind][2]; t.style.display = "block"; const x = e.clientX - b.left + 14; t.style.left = Math.min(x, b.width - t.offsetWidth - 6) + "px"; t.style.top = e.clientY - b.top + 14 + "px";
+});
+cv.addEventListener("pointerleave", () => $("tip").style.display = "none");
+
+/* ---------- drawing loop (only when something changed) ---------- */
+ctl.addEventListener("change", redraw);
+new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); lensFrame(); redraw(); }).observe(stage);
+function tick() {
+  requestAnimationFrame(tick); if (!dirty) return; dirty = false;
+  for (const m of marks) if (m.userData.dot) m.scale.setScalar(cam.position.distanceTo(m.position) * .004);
+  renderer.render(scene, cam);
+  if (pts.length === 2) { const c = pts[0].clone().add(pts[1]).multiplyScalar(.5).project(cam), l = $("dist"); l.style.display = "block"; l.style.left = (c.x + 1) / 2 * stage.clientWidth + "px"; l.style.top = (1 - c.y) / 2 * stage.clientHeight + "px"; }
+}
+{ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+fields(); fit(); mode(location.hash.slice(1) in {rig: 1, cage: 1, glass: 1, system: 1} ? location.hash.slice(1) : "rig"); tick();
+</script>
+</body>
+</html>
