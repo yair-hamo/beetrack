@@ -1,147 +1,178 @@
-# The playground: recording rig for 4 plates
+# Bee cages and rack
 
-A closed, light-tight box that films **4 plates at once**, each with **exactly 10 marked workers and a queen
-cell**, for up to 48 hours, in colour, under constant light. One industrial camera; the software crops the 4
-plates live and analyses them while the experiment runs.
+Four white cages, each holding **exactly 10 marked workers** and up to **3 queen cells**, standing in one rack
+so a single camera can film all four at once. This folder covers what is being built now: **the cages, the
+rack and its stand**. The camera and light come later (see the end of this page).
 
-- **What to buy:** [SHOPPING_LIST.md](SHOPPING_LIST.md) (pilot ≈ ₪2,700–4,000).
-- **What to print:** [`cad/stl/`](cad/stl/), made by [`cad/playground.py`](cad/playground.py) (parametric:
-  measure your glass, tubes and camera, change the numbers, run it again).
-- This replaces the older webcam plan in [`docs/HARDWARE.md`](../docs/HARDWARE.md).
+- **What to print:** [`cages/stl/`](cages/stl/), made by [`cages/cages.py`](cages/cages.py).
+- **Fit check:** [`cages/check/`](cages/check/): every part assembled together and tested (see below).
+- **What to buy:** [SHOPPING_LIST.md](SHOPPING_LIST.md).
 
-```
-SIDE VIEW (box lying on the shelf, camera looking horizontally at the standing plates)
+![Fit check: front view, side section, horizontal section](cages/check/assembly.png)
 
- back panel           rack + 4 plates          light panel            camera
- (feeder access)      (glass faces camera)     (diffuser + LEDs)      (12 mm lens)
-   ║                       │▌                        ║ ║                  ┌──┐
-   ║   tubes ──────────►   │▌ glass                  ║ ║ ◄─ lens looks ── │▓▓│◄── USB3 to PC
-   ║                       │▌                        ║ ║    through hole  └──┘
-   ║◄─45─►│◄─ 26 ─►│◄────────────── ≈ 42 cm ──────────────►│
-   0 mm                  ≈ 73 mm                     ≈ 495 mm          ≈ 560 mm      600 mm
-```
+## One cage
 
-## Why the plates stand up
-
-It matches the current setup: the **queen cell hangs down from the top**, as in a hive, and food and water come
-in through the **back wall**, far from the camera, so tubes never block the view. The glass is the face
-toward the camera and slides out upward. As now, a bee walking on the glass shows its belly; marking both
-sides of each bee (already planned) keeps those bees identifiable.
-
-## Is 5 MP enough? Yes, at about 8 px/mm
-
-The 4 plates (228 × 228 mm with the rack) fill the camera's 2048-pixel height, so a **2–3 mm paint dot is about
-16–24 pixels across**: three times the old 452-pixel video and more than our analysis needs.
-
-The Samsung A57 videos failed for reasons a phone can't avoid, not resolution:
-
-| Phone video | This rig |
+| | Size |
 |---|---|
-| Auto white balance and exposure keep changing the colours | **Locked** exposure, gain and white balance for the whole run |
-| Heavy video compression smears small coloured dots | Light compression (CRF 18), straight from the sensor |
-| Noise reduction and sharpening invent and erase detail | No phone image processing |
-| Room light: uneven, low colour quality, often flickering | Constant LED light, **CRI ≥ 90**, diffused, no flicker |
-| Reflections from the dish | Cross-polarised light removes reflections |
-| Hand-held or loosely placed | Fixed distance and position every run |
+| Outside | **110 × 100 × 27 mm** (width × height × depth) |
+| Room for the bees | 100 × 90 mm, **15 mm deep** from the cell tops to the glass (18 mm from the back wall) |
+| Glass to order | **104 × 97 × 2 mm**, 4 + spares (not printed) |
+| Glass route | **3 mm** wide, like the cages already in use: 2 mm glass + 1 mm play |
 
-If the pilot shows you want more detail (for example for leg/antenna tracking), film fewer plates per camera
-rather than buying a bigger sensor: higher-resolution models need larger, more expensive lenses.
+- **White PETG body**, printed back-wall-down, no supports.
+- **3 feeder holes, Ø 10.5 mm**, in the back wall, low (centres 10 mm above the floor, at −30 / 0 / +30 mm):
+  candy, water, pollen. They stay open.
+- **3 queen-cell holes, Ø 13 mm**, in the top wall, above the same three positions. The queen-cell
+  holder (the blue cup with a disc and a small peg) drops in from above; its disc rests on the top and sticks
+  out about 8 mm.
+- **Glass cover slides in from the top**: down through a 3 mm slot in the top wall into grooves in the left,
+  right and bottom walls. Its top edge ends **flush with the top of the cage**. The front is open at the top,
+  so you push the glass up with a thumb on its face.
+- **The queen-cell holders and caps lock the glass.** In a cage this shallow their discs (22 mm and 18 mm)
+  reach over the glass slot and rest across the glass edge. So: **glass in first, then the holders/caps; to
+  open, take the holders/caps out first, then slide the glass up.** The check tests both.
+- **Comb foundation** (`foundation.stl`, printed separately): a 99.7 × 89.7 mm sheet, 1 mm thick, with
+  worker-sized hexagonal cells (5.4 mm) whose walls stand **2 mm** above it (0.8 mm thick), 3 mm in total.
+  Change `CELL_H` / `CELL_WALL` for deeper or bolder cells. It lies against the inside of the back wall and
+  goes in and out through the front when the glass is off. Its 3 holes line up with the feeder holes, so
+  feeder tubes go through it. The sheet is whole: the queen cells hang just in front of it.
+  - **It is a press fit, so it can't fall forward.** The sheet has only 0.15 mm of gap to the walls, and
+    14 small round ribs (Ø 1.6 mm) on its edges (3 on each side, 4 on the bottom and 4 on the top) stick out
+    0.3 mm, so each presses 0.15 mm into the wall. Push it in flat with your thumbs until it touches the back wall:
+    the ribs squash a little and grip. Tapered rib ends help it start; to take it out, lever it at a feeder hole.
+  - Too tight: set `RIB_PRESS` to 0.05–0.1. Still loose: 0.25. Then reprint only the foundation; the cage
+    doesn't change.
+  - **Its 3 holes are exactly the cage's feeder holes: Ø 10.5 mm, same centres.** The ribs keep the sheet
+    centred, so the holes line up; the check measures both from the parts and compares them.
+- **Queen-cell caps** (`qc_cap.stl`): close any queen-cell hole you don't use. 3 per cage. A flat plug that
+  sticks out only 1.6 mm; a small groove under one edge of its rim lets you lift it out with a screwdriver tip.
+  **Press fit:** the first caps (a plain 12.6 mm stem) were loose, so the stem is now 12.7 mm with **6 small
+  ribs** that press **0.3 mm** into the 13 mm hole (they reach Ø 13.6). The ribs are tapered at the bottom so
+  the cap starts in easily. Too tight: set `CAP_PRESS` to 0.2.
+- **Vents**: 23 horizontal slits per side, 1.8 mm high (bees can't pass), with 1.8 mm bars between them, over
+  the whole height of both side walls. The rack walls beside them are open too.
+- **2 round sockets** (Ø 10.3 × 2.2 mm) in the back of the cage, at the upper corners: the rack's pegs go
+  in them, so every cage sits in exactly the same place.
 
-## Where to put it
+### How shallow it can be: the queen cells decide
 
-In the **climate room** (constant temperature and humidity), so the plates live in the bees' conditions:
+The cage is made **as shallow as the queen-cell holders allow**, so bees can't turn over inside:
 
-- **On a sturdy shelf or lab bench at waist height**, footprint about 40 × 65 cm. Not on top of a cupboard
-  (heat collects there; awkward to reach) and not on the floor.
-- **Away from vibration**: not on the same shelf as a fridge, incubator or anything with a compressor or fan.
-- **Out of the room's air stream**: not under or in front of the air-conditioning outlet.
-- **PC next to the box** on a separate shelf (USB cable ≤ 3 m), or a laptop. The PC adds some heat to the
-  room; the logger (F2) in the room shows whether the climate control keeps up. If the PC must be outside the
-  room later, switch to the GigE version of the camera (Ethernet cable through the wall).
-- One temperature/humidity logger **inside the box next to the plates**: the LEDs warm the box a little.
-  It should read within ~0.5 °C of the room. If not, add the vent holes below or a small 24 V fan.
+- Each queen cell hangs **1 mm in front of the foundation cells** (the sheet stays whole) and **1 mm behind
+  the glass**. With the 13 mm holes that gives **15 mm from the cell tops to the glass** (18 mm from the back
+  wall).
+- The holders' 22 mm discs are wider than the bee room, so they cover the glass slot: that is why the glass
+  has to come out after them (above). Letting the glass out with holders in place would need about 20 mm of
+  bee room (the first design).
+- The discs still fit on the top of the cage, 3.5 mm from its back edge, clear of the rack.
 
-## The box
+**Measure your holders** (tube and disc) and the length of a hanging queen cell, then set `QC_D`,
+`QC_FLANGE_D` and `QC_CELL_LEN` in `cages.py` and run it again. The depth follows automatically
+(`QC_COMB_GAP` and `QC_GLASS_GAP` set the 1 mm gaps).
 
-A 2020 aluminium frame, **340 × 340 mm outside, 600 mm deep**, closed with matte black PVC panels:
+## The rack and the stand
 
-| Part | What | Notes |
-|---|---|---|
-| Frame | 4 × 600 mm (depth) + 8 × 300 mm profiles, 24 corner brackets | Square and stiff: the camera distance must never change |
-| Back panel | 6 mm, black | Rack bolted on with 4 × M5; **8 holes Ø 14 mm behind the tube ports**, so feeders and water are refilled **from outside without opening the box** |
-| Side door | One side panel, lift-off, held by magnets | To take plates in and out |
-| Rack | Printed, bolted to the back panel, centred | 4 pockets with magnets: every plate sits in exactly the same place, every run |
-| Camera bar | 1 × 300 mm profile across the front, at the rack's centre height (T-nuts: adjustable) | Camera mount slides on it to centre left/right |
-| Light | LED board + diffuser panel, both on printed clips, just in front of the camera | See below |
-| Vents | A row of Ø 8 mm holes in the top and bottom panels, near the back | Air exchange with the room |
+- **Rack** (`rack.stl`, 234 × 238 × 32.5 mm): 2 × 2 **separate pockets**, each with a floor, a wall on each side,
+  a back wall and **12 mm of space above the cage** for the queen-cell holders (4 mm to spare). A cage with its
+  queen cells in place slides straight in from the front; at the back, **2 pegs** go into the cage's sockets.
+  The cage sits on the pocket floor between the pocket walls; nothing to glue.
+  - **The pegs press-fit, so a cage can't slide or fall out on its own.** Each peg is a Ø 10 × 2 mm core
+    (0.15 mm gap in the Ø 10.3 socket) with **6 small ribs** that press 0.15 mm into the socket wall. Push the
+    cage in until it touches the back wall; to take it out, pull it straight forward. The pegs also fix it
+    left/right and up/down, so every cage sits in exactly the same place.
+  - Too tight: set `PEG_PRESS` to 0.05–0.1. Too loose: 0.25. Then reprint only the rack; the cages don't change.
+  - **The holes in the back wall are exactly the cage's feeder holes: Ø 10.5 mm, same centres**, so
+    **feeders are pushed in and refilled from behind**, through the rack, the cage and the foundation in one
+    straight line.
+  - Windows in the walls beside each cage's vents, over their whole height, let air through.
+  - The fronts of the cages are flush with the front of the rack, all 4 glasses in one plane.
+- **Stand** (`stand.stl`, 247 × 148 × 96 mm): **holds the rack by itself, no screws needed.** The rack drops
+  into a rim, and on each side a **cheek 90 mm high** hugs the rack's side, wraps 20 mm round its back corners
+  and 3 mm round its front corners, and is braced by **open triangles** (base, upright, diagonal) that run down
+  to the stand's front and back edges. The rack can't tilt or slide any way; it lifts straight out. The wraps
+  stay clear of the feeder holes at the back and of the cages at the front, and the cheeks are open beside the
+  rack so air reaches its side windows. It fits the rack you already printed (the rack is unchanged).
+  - **The rack is a press fit.** The stand's walls stay 0.3 mm clear of the rack, and **14 vertical ribs**
+    (Ø 2 mm) on the stand's inside faces press **0.3 mm** into the rack: 4 on each side, 2 on each back corner,
+    1 on each front corner. Push the rack straight down into the stand; it goes in firmly and stays. The tops
+    of the ribs are tapered so it starts in easily. Too tight: set `STAND_PRESS` to 0.2; still loose: 0.4.
+    The ribs are placed against the **printed rack as measured** (`RACK_REAL_W`, `RACK_REAL_D` in `cages.py`):
+    it measured 234.0 mm wide (as drawn) and 32.0 mm deep (drawn 32.5), so the front and back ribs reach
+    0.5 mm further in.
+    Only the stand changes.
+  - **A light frame, not a solid plate:** side beams under the triangles (with the rubber feet), front and back
+    cross bars, a centre beam over the 2020 groove, and the rim, all 6 mm high. Nothing under the rack except
+    those beams and two pads for the screws: the rack's own 6 mm floor spans between them. About half the
+    filament of a solid stand (~125 g instead of ~240 g).
+  - The **2 countersunk M5 × 12 screws** are still there if you want them: down through the floors of the lower
+    pockets, heads flush so the cages slide over them, nuts in hexagonal pockets under the stand.
+  - **On a table:** the stand reaches 55 mm behind and 60 mm in front of the rack, so it won't tip unless
+    tilted past about 25°. Four shallow recesses underneath take 10 mm stick-on rubber feet.
+  - **On a rail (for the camera, later):** underneath is a groove that fits a **2020 aluminium profile**
+    running towards the camera, with **2 M5 holes for T-nuts**. Bolt the stand and the camera to the same
+    profile, and the camera distance is fixed and repeatable. Reference: the front face of the glass is
+    **37 mm behind the stand's front M5 hole**, so measure the camera distance from that hole.
 
-### Light: constant, even, without reflections
+Order of work with a cage: foundation in; glass down from the top; bees in (through a queen-cell hole, or
+with the glass part-way up); queen-cell holders and caps in; slide the cage into its pocket; push the feeders
+in from behind. To open it: cage out of the rack, holders and caps out, glass up.
 
-- **COB LED strip** (CRI ≥ 90, 4000 K, 24 V), about 1.2 m in 4 rows, stuck on the black **LED board**
-  (300 × 300 mm, Ø 60 mm hole for the lens), facing the plates.
-- **Opal acrylic diffuser** 40 mm in front of the LED board (same size, same hole): one big, even,
-  shadow-free light source around the lens.
-- **Cross-polarisation**: a sheet of polariser film on the diffuser, and a film disc in the printed
-  `pol_ring` in the diffuser hole, in front of the lens. Turn the ring until the glass reflections vanish
-  (about 90° to the panel's film), then fix it. This removes glare from all 4 glasses, and shine on the bees.
-- **Constant**: full power from the 24 V adapter, no dimmer, the same in every run. Measure the light at the
-  plates once with the lux meter (F3) and write it in the methods.
+## The fit check
 
-## The plate
+```bash
+pip install manifold3d trimesh numpy scipy matplotlib
+python hardware/cages/cages.py check
+```
 
-`plate.stl` + `background_insert.stl` + a 2 mm glass, outside **110 × 110 × 25.6 mm**, arena **100 × 100 mm,
-15 mm deep** (back to glass).
+This writes every STL, builds the **whole assembly** of printed parts (stand, rack, 4 cages, each with its
+foundation and 3 caps, the rack's pegs in the cage sockets; only the feeder holes left open; the glass is left out because it isn't
+printed, but the check still tests it), and tests it:
 
-- **Black body**, printed back-wall-down. Ventilation slots (1.8 mm, bees can't pass) in both side walls.
-- **White background insert** (removable, washable): light background = dark bees with bright dots stand out.
-  A sheet of beeswax foundation cut to 99 × 99 mm can replace it, like the current setup.
-- **Queen-cell ledge** near the top of the insert: fix the queen cell under it with a little wax, hanging down.
-- **Glass** (104 × 107 × 2 mm) slides down into grooves in the side and bottom walls; a finger notch at
-  the top to pull it out.
-- **Two ports Ø 11 mm** in the back wall, low: feeder and water tubes from behind (1.5 mL microtube or
-  cut 5 mL syringe; check the fit and change `PORT_D`). `port_plug.stl` closes an unused port.
-- **Two magnets** (10 × 2 mm) in the back hold the plate in its rack pocket; a notch on the top edge shows
-  which way is up.
+- every STL file, read back from disk, is one closed solid (nothing loose or floating) and fits the P2S bed
+  (256 × 256 × 256 mm);
+- **the stand prints without supports:** at every overhang it measures how far each point is from material
+  below it, and fails anything over 10.5 mm (half of a 21 mm bridge). The cage, foundation, caps and rack are
+  already printed and stay exactly as printed (`ALREADY_PRINTED` in `cages.py`); for them it only notes what to
+  improve in a future reprint;
+- **no two of the 22 parts overlap** (the ribs on the foundation and the pegs are counted as squashed, as when fitted);
+- the rack's pegs press-fit the cage sockets: only their ribs touch, 0.15 mm deep, so the cages can't slide out;
+- the holes in the rack, the cage and the foundation are **exactly the same size, on the same centres** (measured from the parts);
+- all 12 feeder holes are open in a straight line (a 10.45 mm tube) from behind the rack, through the rack, the cage and the
+  foundation, into the bees;
+- the queen-cell holders fit their holes, miss the foundation and the glass, the glass slides up and out once they are
+  removed, and **with them in place the glass is held down**;
+- the glass fits its grooves; the foundation is a press fit (only its ribs touch the walls, 0.15 mm deep), its feeder holes are exactly the cage's (same diameter, same centres), and it goes in and out through the front;
+- a cage with 3 queen cells slides into every pocket;
+- **the stand holds the rack without screws:** tilted 2° or slid 1 mm in any direction, the rack hits the
+  stand; it only lifts straight out;
+- the stand is stable on a table.
 
-### Printing (Bambu Lab P2S, PETG)
+Results: [`check/check_report.txt`](cages/check/check_report.txt), the picture above, and the whole assembly as
+[`check/assembly.stl`](cages/check/assembly.stl) (opens in GitHub's 3D viewer and in Bambu Studio) and
+[`check/assembly.glb`](cages/check/assembly.glb) (in colour). If you change any number in `cages.py`, run the
+check again; it ends with `ALL CHECKS PASSED` or names what doesn't fit.
 
-| Part | Qty | Colour | Orientation / settings |
+## Printing (Bambu Lab P2S, PETG)
+
+| Part | Qty | Colour | How |
 |---|---|---|---|
-| `plate` | 4 (+1 spare) | black | back wall on the bed; 0.2 mm layers, 4 walls, 25 % infill; no supports |
-| `background_insert` | 4 (+1) | white | flat; 0.16 mm layers for a smooth face |
-| `rack` | 1 | black | as modelled (skirt on the bed, pockets up); 4 walls, 15 % gyroid; ≈ 11 h |
-| `camera_mount` | 1 | black | mounting plate on the bed |
-| `pol_ring`, `pol_retainer` | 1 each | black | flat |
-| `panel_clip` | 8 | black | shelf on the bed |
-| `port_plug` | 4 | black | flange on the bed |
+| `cage` | 4 (+1 spare) | white | back wall on the bed (as exported); 0.2 mm layers, 4 walls, 20 % infill; no supports |
+| `foundation` | 4 (+1) | white or natural | flat, cells up (as exported); 0.12 mm layers so the cell walls come out clean |
+| `qc_cap` | 12 | white | flat top on the bed, stem up (as exported); no supports |
+| `rack` | 1 | white or black | back wall on the bed (as exported); 4 walls, 15 % gyroid; no supports |
+| `stand` | 1 | any | as exported (base down, cheeks up); 3 walls, 15 % infill; no supports |
 
-Glue the magnets with a drop of superglue; **check the polarity** so plate and rack attract.
+PETG, not PLA: PLA softens in a warm bee room. The rack prints on its back, so the pegs point straight up:
+no supports.
 
-## Software: live crops and live analysis (to build next)
+**Test before printing all of them:** print one cage, one foundation and one cap. Check the glass slides
+freely, the holder and the feeder tubes fit their holes, and the cap is snug. Then measure and correct
+`GLASS_T`, `QC_FLANGE_D`, `FEED_D` or `CAP_STEM_D` in `cages.py` if needed, and run the check again.
 
-What the PC will do during a run:
+## Later: camera and light (not being built now)
 
-1. **Record**: talks to the camera directly (Hikrobot MVS / GenICam), locks exposure, gain and white balance,
-   15 fps, and writes a timestamp for every frame.
-2. **Crop live into 4 videos**: the 4 plate rectangles are drawn once per rig on a live preview (the rack
-   keeps them fixed). Each plate is saved as its own video in 10-minute pieces, plus a small overview video of
-   the whole view for checking.
-3. **Analyse live**: as soon as a 10-minute piece of a plate is finished, beetrack analyses it, so a run's
-   dashboard updates every ~10 minutes: who visited the queen cell and for how long, paths, heat map, an
-   annotated frame, and warnings (a bee not seen for a while, a mark not read, temperature drift).
-4. **Final pass** at the end: one analysis over the whole run per plate, with identity across all pieces,
-   giving the same results files as today (CSV / Parquet, videos).
-
-This needs new code in beetrack (camera recorder, multi-plate cropping, a live dashboard). It will be done as
-separate pull requests after the pilot box is built.
-
-## Pilot checklist
-
-1. Print one plate + insert; test the glass slide and the tube ports with the real glass and tubes.
-2. Build the box; set the camera ~42 cm from the glass; focus the lens at f/4–5.6 on the plate surface;
-   **lock focus and iris**.
-3. Lock camera settings: exposure ≤ 8 ms, gain low, white balance once on the colour checker.
-4. Turn the polariser ring until reflections are gone.
-5. One plate with 10 marked bees, 2 hours: do all 10 colours separate in beetrack's "Find the marks"?
-   Glare? Fog on the glass? Temperature in the box vs the room?
-6. Then 4 plates for 48 hours.
+The plan stays as before: one colour industrial camera (Hikrobot MV-CS050-10UC, 5 MP) with a 12 mm lens about
+42 cm in front of the glass. That gives about 8 px/mm, so a 2–3 mm paint dot is 16–24 pixels wide. Add
+constant LED light (CRI ≥ 90) with cross-polarisation against glass reflections, and software that crops the
+4 cages live into 4 videos and analyses them while the run goes on. The camera will mount on the same 2020
+profile as the stand. The camera and light parts will be designed when that stage starts.
