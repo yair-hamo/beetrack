@@ -23,3 +23,6 @@ synthetic_demo/
 build/
 dist/
 packaging/beetrack.ico
+
+# hardware working files on the Mac (Bambu projects, PDFs, order lists): never commit
+hardware/local/

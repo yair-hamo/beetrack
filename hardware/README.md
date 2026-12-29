@@ -7,10 +7,38 @@ stand, two rows so a single camera can film all four at once. This folder covers
 - **What to print:** [`cages/stl/`](cages/stl/), made by [`cages/cages.py`](cages/cages.py).
 - **Fit check:** [`cages/check/`](cages/check/): every part assembled together and tested (see below).
 - **What to buy:** [SHOPPING_LIST.md](SHOPPING_LIST.md).
+- **Pictures:** [`images/`](images/), below.
+
+| The rig | Exploded |
+|---|---|
+| ![The stand with 4 cages](images/rig_assembled.jpg) | ![One cage lifted out and taken apart](images/rig_exploded.jpg) |
+| **One cage, taken apart** | **The stand alone** |
+| ![Glass, foundation, cage, queen-cell holder and caps, feeders](images/cage_exploded.jpg) | ![The empty stand](images/stand.jpg) |
+| **With camera and light (later stage)** | **From the side** |
+| ![Camera behind the light panel, looking at the 4 cages](images/system.jpg) | ![The lit panel, the rail and the stand](images/system_side.jpg) |
+
+These photo-like pictures are illustrations: an image model drew them from the exact CAD renders in
+[`images/cad/`](images/cad/) (made by [`cages/render.py`](cages/render.py)). For real sizes and shapes trust the
+CAD renders, the STLs and the fit check. Each cage has one queen cell (blue holder, middle hole) and caps on the
+other two holes; the three clear feeder tubes behind it hold candy, water and sugar water.
 
 ![Fit check: front view, side section, horizontal section](cages/check/assembly.png)
 
 ![The stand, alone and with the 4 cages (seen from behind)](cages/check/stand_3d.png)
+
+### What is in this folder
+
+```
+hardware/
+├── README.md, SHOPPING_LIST.md
+├── images/          pictures of the rig (*.jpg illustrations; cad/*.png exact renders)
+├── cages/
+│   ├── cages.py     all the parts + the fit check   (python hardware/cages/cages.py check)
+│   ├── render.py    the CAD pictures in images/cad/ (python hardware/cages/render.py)
+│   ├── stl/         what to print
+│   └── check/       fit-check report, pictures and the whole assembly (STL / GLB)
+└── local/           your own working files (Bambu projects, PDFs, orders): git-ignored, never published
+```
 
 ## One cage
 
@@ -178,3 +206,12 @@ The plan stays as before: one colour industrial camera (Hikrobot MV-CS050-10UC, 
 constant LED light (CRI ≥ 90) with cross-polarisation against glass reflections, and software that crops the
 4 cages live into 4 videos and analyses them while the run goes on. The camera will mount on the same 2020
 profile as the stand. The camera and light parts will be designed when that stage starts.
+
+A first sketch of the whole system, drawn from the ordered parts ([`images/cad/system.png`](images/cad/system.png),
+[`system_side.png`](images/cad/system_side.png)): camera and lens on a short 2020 post, looking through the Ø 60 mm
+hole of the 300 × 300 mm opal panel (COB strip in a shallow box behind it, polariser sheet on its face, polariser
+disc on the lens). Two things it shows: with the lens at the height of the windows' middle the panel reaches
+34 mm below the stand's base, so **the rail needs feet (about 40 mm)** and **the panel needs a 23 mm notch** at
+the bottom for the rail to pass through (cut it with the hole).
+
+![The whole system: stand and cages, light panel, camera on the rail](images/system.jpg)
