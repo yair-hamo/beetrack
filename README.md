@@ -7,6 +7,8 @@
 Track every bee in a petri-dish arena, tell the bees apart by their paint marks,
 and measure their visits to the queen cell, from an ordinary video. No GPU, no training data.
 
+**[Explore the recording rig in 3D](https://yair-hamo.github.io/beetrack/)** · **[Download for Windows](https://github.com/yair-hamo/beetrack/releases/latest)**
+
 <img src="docs/assets/annotated.gif" width="400" alt="Tracked bees with their IDs, heads and recent paths drawn on the video">
 
 <table>
@@ -21,6 +23,16 @@ and measure their visits to the queen cell, from an ordinary video. No GPU, no t
 </table>
 
 </div>
+
+## The recording rig, in 3D
+
+<a href="https://yair-hamo.github.io/beetrack/"><img src="docs/assets/rig-3d.gif" width="480" alt="The recording rig turning: four cages with marked bees, and one cage lifting out of the stand"></a>
+
+Four cages of marked bees, each with a queen cell, filmed together by one camera.
+**[Open the 3D page](https://yair-hamo.github.io/beetrack/)** to take a short guided tour, pull a cage apart, and see what the camera sees.
+It runs in the browser, with nothing to install. The bees on it are simulated.
+
+To build the rig, see [hardware/](hardware/README.md): printable parts, sizes and a shopping list. The camera and light are still being designed.
 
 ## Download for Windows
 
@@ -78,7 +90,8 @@ Prefer the command line? `beetrack analyze video.mp4 -s setup.json -o results/`
 
 | | |
 |---|---|
-| [docs/HARDWARE.md](docs/HARDWARE.md) | the rig: camera, lighting, marking, 3D-printed holder, budget |
+| [hardware/README.md](hardware/README.md) | the four-cage rig: printable cages and stand, fit check, shopping list |
+| [docs/HARDWARE.md](docs/HARDWARE.md) | the older webcam plan: camera, lighting, marking, budget |
 | [docs/PIPELINE.md](docs/PIPELINE.md) | how detection, identity and visits work |
 | [docs/DATA_FORMATS.md](docs/DATA_FORMATS.md) | every output file and column |
 | [docs/API.md](docs/API.md) · [docs/SLEAP.md](docs/SLEAP.md) | REST API · deep-learning route |
